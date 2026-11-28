@@ -3,6 +3,7 @@ require_once '../includes/auth.php';
 if (!is_logged_in() || !is_admin()) redirect('../pages/login.php');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'], $_POST['user_id'])) {
+    require_csrf();
     $action = $_POST['action'];
     $uid = (int)$_POST['user_id'];
     
@@ -21,6 +22,7 @@ $users = db()->query("SELECT id, name, email, role, phone, created_at FROM users
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo get_csrf_token(); ?>">
     <title>Manage Users - Hawassa Admin</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/luxury.css">
@@ -67,6 +69,7 @@ $users = db()->query("SELECT id, name, email, role, phone, created_at FROM users
                                 <div style="display: flex; gap: 0.5rem; align-items: center;">
                                     <?php if ($u['id'] != $_SESSION['user_id']): ?>
                                         <form method="POST" style="margin: 0;">
+                                            <?php echo csrf_field(); ?>
                                             <input type="hidden" name="user_id" value="<?php echo $u['id']; ?>">
                                             <?php if ($u['role'] === 'user'): ?>
                                                 <input type="hidden" name="action" value="promote_agent">
@@ -76,7 +79,7 @@ $users = db()->query("SELECT id, name, email, role, phone, created_at FROM users
                                                 <button type="submit" class="btn btn-sm" style="background: var(--color-gray-400); color: white; border: none;">Remove Agent</button>
                                             <?php endif; ?>
                                         </form>
-                                        <a href="#" class="btn btn-sm btn-delete" style="background: #e74c3c; color: white;">Delete</a>
+                                        <a href="#" class="btn btn-sm btn-delete" data-id="<?php echo $u['id']; ?>" style="background: #e74c3c; color: white;">Delete</a>
                                     <?php endif; ?>
                                 </div>
                             </td>

@@ -1,0 +1,20 @@
+# Environment secrets
+.env
+
+# Logs and error dumps
+logs/
+*.log
+
+# IDE and OS files
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Temporary uploads / cache
+assets/images/uploads/properties/*
+assets/images/uploads/avatars/*
+assets/images/uploads/blog/*
+assets/images/uploads/testimonials/*
+!assets/images/uploads/**/.gitkeep
+!assets/images/uploads/**/.htaccess

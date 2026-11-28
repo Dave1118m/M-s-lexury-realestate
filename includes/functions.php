@@ -26,7 +26,7 @@ function get_properties($limit = 6, $featured = false) {
 
 function get_property($slug) {
     $stmt = db()->prepare("
-        SELECT p.*, c.name AS category_name, u.name AS agent_name, u.email AS agent_email, u.phone AS agent_phone
+        SELECT p.*, c.name AS category_name, u.name AS agent_name, u.email AS agent_email, u.phone AS agent_phone, u.avatar AS agent_avatar
         FROM properties p 
         LEFT JOIN categories c ON p.category_id = c.id 
         LEFT JOIN users u ON p.agent_id = u.id 
@@ -38,8 +38,47 @@ function get_property($slug) {
         $stmt2 = db()->prepare("SELECT feature_name FROM property_features WHERE property_id = ?");
         $stmt2->execute([$property['id']]);
         $property['features'] = $stmt2->fetchAll(PDO::FETCH_COLUMN);
+
+        // Fetch ordered gallery images
+        $property['images'] = get_property_images($property['id']);
     }
     return $property;
+}
+
+function get_property_images($property_id) {
+    $stmt = db()->prepare("SELECT * FROM property_images WHERE property_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC");
+    $stmt->execute([$property_id]);
+    $images = $stmt->fetchAll();
+    
+    // Fallback if no gallery images exist in property_images
+    if (empty($images)) {
+        $stmt_main = db()->prepare("SELECT image_main, title FROM properties WHERE id = ?");
+        $stmt_main->execute([$property_id]);
+        $p = $stmt_main->fetch();
+        if ($p && !empty($p['image_main'])) {
+            $images[] = [
+                'id' => 0,
+                'property_id' => $property_id,
+                'image_path' => $p['image_main'],
+                'caption' => $p['title'],
+                'is_primary' => 1,
+                'sort_order' => 0
+            ];
+        }
+    }
+    return $images;
+}
+
+function get_property_primary_image($property_id) {
+    $stmt = db()->prepare("SELECT image_path FROM property_images WHERE property_id = ? AND is_primary = 1 LIMIT 1");
+    $stmt->execute([$property_id]);
+    $path = $stmt->fetchColumn();
+    if (!$path) {
+        $stmt2 = db()->prepare("SELECT image_main FROM properties WHERE id = ?");
+        $stmt2->execute([$property_id]);
+        $path = $stmt2->fetchColumn();
+    }
+    return $path ?: SITE_URL . '/assets/images/placeholder.jpg';
 }
 
 function get_other_properties($exclude_id, $limit = 3) {

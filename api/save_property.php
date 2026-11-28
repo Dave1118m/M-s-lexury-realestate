@@ -8,6 +8,8 @@ if (!is_logged_in()) {
     exit;
 }
 
+require_csrf();
+
 $data = json_decode(file_get_contents('php://input'), true);
 $property_id = $data['property_id'] ?? 0;
 $user_id = $_SESSION['user_id'];

@@ -28,6 +28,7 @@ if ($method === 'GET' && $action === 'fetch') {
     $stmt->execute([$session_id, $agent_id]);
     echo json_encode(['success' => true, 'messages' => $stmt->fetchAll()]);
 } elseif ($method === 'POST' && $action === 'send') {
+    require_csrf();
     $data = json_decode(file_get_contents('php://input'), true) ?: $_POST;
     $agent_id = $data['agent_id'] ?? 0;
     $message = trim($data['message'] ?? '');

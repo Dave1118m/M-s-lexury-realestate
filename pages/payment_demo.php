@@ -431,7 +431,7 @@ $total_due = $reservation_fee + $admin_fee;
         <div class="checkout-panel">
             <h3 style="font-family:'Playfair Display', serif; font-size:1.75rem; margin-bottom:1.5rem;">Reservation Summary</h3>
             <div style="border-radius:8px; overflow:hidden; margin-bottom:1.5rem; position:relative; height:180px;">
-                <img src="<?php echo $property['image_main'] ?: get_dynamic_property_image($property['id'], 0); ?>" alt="<?php echo htmlspecialchars($property['title']); ?>" style="width:100%; height:100%; object-fit:cover;">
+                <img src="../api/image.php?id=<?php echo $property['id']; ?>&size=large" alt="<?php echo htmlspecialchars($property['title']); ?>" style="width:100%; height:100%; object-fit:cover;">
                 <span class="property-badge" style="position:absolute; top:0.75rem; left:0.75rem; background:var(--color-black);"><?php echo htmlspecialchars(ucfirst($property['type'])); ?></span>
             </div>
             
@@ -846,9 +846,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     setStepActive(step4, true);
 
                     // Step 4: Call backend API to log transaction and lock property status
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                     fetch('../api/process_payment.php', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': csrfToken
+                        },
                         body: JSON.stringify(payload)
                     })
                     .then(res => res.json())

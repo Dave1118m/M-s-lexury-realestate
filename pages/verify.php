@@ -23,6 +23,7 @@ $dev_code = $stmt->fetchColumn();
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $code = $_POST['code'] ?? '';
     
     if (verify_2fa_code($_SESSION['pending_2fa_user_id'], $code)) {
@@ -62,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="alert alert-error"><?php echo $error; ?></div>
             <?php endif; ?>
             <form method="POST">
+                <?php echo csrf_field(); ?>
                 <div class="form-group">
                     <label>Verification Code</label>
                     <input type="text" name="code" required maxlength="6" pattern="\d{6}" placeholder="123456" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;">

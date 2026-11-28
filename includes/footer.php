@@ -6,7 +6,7 @@
                 <div class="footer-col">
                     <h4><?php echo get_setting('site_name'); ?></h4>
                     <p><?php echo get_setting('site_description'); ?></p>
-                    <p class="footer-contact"><?php echo get_setting('contact_phone'); ?><br><?php echo get_setting('contact_email'); ?></p>
+                    <p class="footer-contact">+251 975882554<br>mihrete90@gmail.com</p>
                 </div>
                 <div class="footer-col">
                     <h4>Quick Links</h4>

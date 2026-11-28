@@ -117,9 +117,13 @@ document.addEventListener('DOMContentLoaded', function() {
             const criteria = Object.fromEntries(formData.entries());
             
             try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                 const res = await fetch('../api/save_search.php', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
                     body: JSON.stringify({ 
                         search_name: 'Search: ' + (criteria.q || criteria.category || 'All Properties'),
                         criteria: criteria 

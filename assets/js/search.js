@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="property-card fade-up" style="position: relative;">
                 <div class="property-card-image">
                     <a href="${siteUrl}/pages/property.php?slug=${prop.slug}">
-                        <img src="${prop.image_main || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80'}" alt="${prop.title}" loading="lazy">
+                        <img src="${siteUrl}/api/image.php?id=${prop.id}&size=large" alt="${prop.title}" loading="lazy">
                     </a>
                     ${prop.featured ? '<span class="property-badge">Featured</span>' : ''}
                 </div>
@@ -110,9 +110,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     e.stopPropagation();
                     const propId = this.getAttribute('data-id');
                     try {
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                         const res = await fetch('../api/save_property.php', {
                             method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-Token': csrfToken
+                            },
                             body: JSON.stringify({ property_id: propId })
                         });
                         const data = await res.json();

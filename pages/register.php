@@ -1,18 +1,34 @@
 <?php
 require_once '../includes/bootstrap.php';
 
+// Redirect if already logged in
+if (is_logged_in()) {
+    if (is_admin()) {
+        redirect('../admin/dashboard.php');
+    } elseif (is_agent()) {
+        redirect('agent_dashboard.php');
+    } else {
+        redirect('dashboard.php');
+    }
+}
+
 $error = '';
 $success = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = $_POST['name'] ?? '';
-    $email = $_POST['email'] ?? '';
+    require_csrf();
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirm = $_POST['confirm_password'] ?? '';
 
-    if ($password !== $confirm) {
+    if (empty($name)) {
+        $error = 'Please enter your full name.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = 'Please enter a valid email address.';
+    } elseif ($password !== $confirm) {
         $error = 'Passwords do not match.';
-    } elseif (strlen($password) < 6) {
-        $error = 'Password must be at least 6 characters.';
+    } elseif (strlen($password) < 8) {
+        $error = 'Password must be at least 8 characters long.';
     } else {
         $new_user_id = register_user($name, $email, $password);
         if ($new_user_id) {
@@ -22,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = 'Registration succeeded, but auto-login failed. Please sign in manually.';
             }
         } else {
-            $error = 'Email already registered.';
+            $error = 'An account with that email address is already registered.';
         }
     }
 }
@@ -497,6 +513,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
 
                 <form method="POST" class="register-form" id="register-form">
+                    <?php echo csrf_field(); ?>
                     <div class="field">
                         <label for="reg-name">Full Name</label>
                         <input type="text" id="reg-name" name="name" placeholder="Enter your full name" required>

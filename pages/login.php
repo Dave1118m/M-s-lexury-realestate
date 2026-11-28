@@ -15,6 +15,7 @@ if (is_logged_in()) {
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $email = $_POST['email'] ?? '';
     $password = $_POST['password'] ?? '';
 
@@ -270,17 +271,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="auth-alert"><span>⚠</span> <?php echo $error; ?></div>
                 <?php endif; ?>
 
+                <?php if (isset($_GET['reset']) && $_GET['reset'] === 'success'): ?>
+                    <div class="auth-alert" style="background: rgba(40, 167, 69, 0.15); border-color: rgba(40, 167, 69, 0.3); color: #8ce196;">
+                        <span>✓</span> Your password has been successfully reset. Please sign in with your new credentials.
+                    </div>
+                <?php endif; ?>
+
                 <form method="POST">
+                    <?php echo csrf_field(); ?>
                     <div class="field">
                         <label>Email Address</label>
                         <input type="email" name="email" required placeholder="your@email.com">
                     </div>
                     <div class="field">
-                        <label>Password</label>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <label style="margin-bottom: 0;">Password</label>
+                            <a href="forgot_password.php" style="color: #C9A96E; font-size: 0.8rem; text-decoration: none; transition: color 0.3s;">Forgot Password?</a>
+                        </div>
                         <input type="password" name="password" required placeholder="Enter your password">
                     </div>
                     <button type="submit" class="btn-auth">Sign In</button>
                 </form>
+
+                <div style="margin-top:1rem;">
+                    <a href="google_login.php" class="btn-auth" style="background:#fff;color:#222;display:inline-flex;align-items:center;gap:0.6rem;justify-content:center;">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="G" style="width:18px;height:18px;"> Continue with Google
+                    </a>
+                </div>
 
                 <p class="auth-footer">Don't have an account? <a href="register.php">Register Here</a></p>
             </div>

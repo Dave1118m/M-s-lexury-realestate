@@ -6,8 +6,8 @@
 require_once '../includes/header.php';
 
 // Check admin access
-if (!is_admin()) {
-    redirect('login.php');
+if (!is_logged_in() || !is_admin()) {
+    redirect('../pages/login.php');
 }
 
 $db = db();

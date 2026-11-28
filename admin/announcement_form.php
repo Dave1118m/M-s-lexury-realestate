@@ -47,6 +47,7 @@ $properties = db()->query("SELECT id, title FROM properties ORDER BY title")->fe
             <h2><?php echo $id ? 'Edit' : 'Add'; ?> Offer</h2>
             <div class="admin-form">
                 <form action="../api/announcements.php" method="POST">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="id" value="<?php echo $id; ?>">
                     
                     <div class="form-group">

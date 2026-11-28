@@ -12,6 +12,8 @@ if (!is_logged_in()) {
     exit;
 }
 
+require_csrf();
+
 $data = json_decode(file_get_contents('php://input'), true);
 $property_id = isset($data['property_id']) ? intval($data['property_id']) : 0;
 $amount = isset($data['amount']) ? floatval($data['amount']) : 0.0;

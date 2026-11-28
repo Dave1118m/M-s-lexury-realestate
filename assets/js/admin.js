@@ -10,16 +10,22 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!confirm('Are you sure you want to delete this item? This action cannot be undone.')) {
                 return;
             }
-            
+
             const id = this.getAttribute('data-id');
             if (id) {
                 let endpoint = '';
                 if (window.location.pathname.includes('properties.php')) endpoint = '../api/properties.php';
                 else if (window.location.pathname.includes('users.php')) endpoint = '../api/users.php';
-                
+
                 if (endpoint) {
                     try {
-                        const res = await fetch(`${endpoint}?id=${id}`, { method: 'DELETE' });
+                        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                        const res = await fetch(`${endpoint}?id=${id}`, {
+                            method: 'DELETE',
+                            headers: {
+                                'X-CSRF-Token': csrfToken
+                            }
+                        });
                         const data = await res.json();
                         if (data.success) {
                             this.closest('tr').remove();

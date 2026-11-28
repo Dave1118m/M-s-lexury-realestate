@@ -7,13 +7,22 @@ session_name('HAWASSA_SESSID');
 session_start();
 
 // ---------------------------------------------------------------------
-// 1. Database credentials (adjust to your environment)
+// 1. Installation Lock Check
 // ---------------------------------------------------------------------
-$host = 'localhost';
-$db   = 'bhs_clone';
-$user = 'root';
-$pass = 'mysql';
-$charset = 'utf8mb4';
+$lockFile = __DIR__ . '/install.lock';
+if (file_exists($lockFile)) {
+    http_response_code(403);
+    die('<!DOCTYPE html><html><head><title>Installation Locked</title><style>body{font-family:sans-serif;padding:3rem;text-align:center;background:#f8f9fa;color:#333;}.card{background:#fff;padding:2rem;border-radius:8px;max-width:500px;margin:auto;box-shadow:0 4px 12px rgba(0,0,0,0.1);}</style></head><body><div class="card"><h2>🔒 Installation Locked</h2><p>This application has already been installed. For security reasons, the installer is locked.</p><p><a href="../index.php" style="color:#c8a96e;font-weight:bold;">Go to Homepage</a></p></div></body></html>');
+}
+
+require_once __DIR__ . '/../includes/config.php';
+
+// Database credentials loaded from environment/config
+$host = DB_HOST;
+$db   = DB_NAME;
+$user = DB_USER;
+$pass = DB_PASS;
+$charset = DB_CHARSET;
 
 try {
     // Connect without database first to create it if needed
@@ -26,119 +35,18 @@ try {
     $pdo->exec("USE `$db`");
 
     // -----------------------------------------------------------------
-    // 2. Create tables
+    // 2. Create tables from master schema (database.sql)
     // -----------------------------------------------------------------
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `users` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `name` VARCHAR(100) NOT NULL,
-            `email` VARCHAR(100) NOT NULL UNIQUE,
-            `password` VARCHAR(255) NOT NULL,
-            `role` ENUM('user','admin') DEFAULT 'user',
-            `phone` VARCHAR(20) DEFAULT NULL,
-            `avatar` VARCHAR(255) DEFAULT NULL,
-            `verification_code` VARCHAR(10) DEFAULT NULL,
-            `verification_expires` DATETIME DEFAULT NULL,
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `categories` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `name` VARCHAR(100) NOT NULL,
-            `slug` VARCHAR(100) NOT NULL UNIQUE,
-            `description` TEXT,
-            `image` VARCHAR(255) DEFAULT NULL
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `properties` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `title` VARCHAR(255) NOT NULL,
-            `slug` VARCHAR(255) NOT NULL UNIQUE,
-            `description` TEXT,
-            `price` DECIMAL(15,2) NOT NULL,
-            `type` ENUM('sale','rent') DEFAULT 'sale',
-            `property_type` VARCHAR(50) DEFAULT 'Residential',
-            `bedrooms` INT DEFAULT 0,
-            `bathrooms` INT DEFAULT 0,
-            `area_sqft` INT DEFAULT 0,
-            `address` VARCHAR(255),
-            `city` VARCHAR(100),
-            `state` VARCHAR(50),
-            `zip` VARCHAR(20),
-            `latitude` DECIMAL(10,7),
-            `longitude` DECIMAL(10,7),
-            `category_id` INT,
-            `agent_id` INT,
-            `featured` TINYINT(1) DEFAULT 0,
-            `status` ENUM('active','pending','sold') DEFAULT 'active',
-            `image_main` VARCHAR(255),
-            `image_gallery` TEXT,
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (`category_id`) REFERENCES `categories`(`id`) ON DELETE SET NULL,
-            FOREIGN KEY (`agent_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `property_features` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `property_id` INT NOT NULL,
-            `feature_name` VARCHAR(100) NOT NULL,
-            FOREIGN KEY (`property_id`) REFERENCES `properties`(`id`) ON DELETE CASCADE
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `blog_posts` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `title` VARCHAR(255) NOT NULL,
-            `slug` VARCHAR(255) NOT NULL UNIQUE,
-            `content` TEXT,
-            `excerpt` TEXT,
-            `author_id` INT,
-            `image` VARCHAR(255),
-            `status` ENUM('published','draft') DEFAULT 'draft',
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (`author_id`) REFERENCES `users`(`id`) ON DELETE SET NULL
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `inquiries` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `property_id` INT,
-            `name` VARCHAR(100) NOT NULL,
-            `email` VARCHAR(100) NOT NULL,
-            `phone` VARCHAR(20),
-            `message` TEXT,
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (`property_id`) REFERENCES `properties`(`id`) ON DELETE SET NULL
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `testimonials` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `name` VARCHAR(100) NOT NULL,
-            `position` VARCHAR(100),
-            `content` TEXT,
-            `rating` TINYINT DEFAULT 5,
-            `image` VARCHAR(255),
-            `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB
-    ");
-
-    $pdo->exec("
-        CREATE TABLE IF NOT EXISTS `site_settings` (
-            `id` INT AUTO_INCREMENT PRIMARY KEY,
-            `setting_key` VARCHAR(50) NOT NULL UNIQUE,
-            `setting_value` TEXT
-        ) ENGINE=InnoDB
-    ");
+    $schemaFile = __DIR__ . '/../database.sql';
+    if (!file_exists($schemaFile)) {
+        throw new RuntimeException("Master schema file database.sql not found.");
+    }
+    
+    $schemaSql = file_get_contents($schemaFile);
+    // Replace default database name with configured database if different
+    $schemaSql = preg_replace('/CREATE DATABASE IF NOT EXISTS `[^`]+`/', "CREATE DATABASE IF NOT EXISTS `$db`", $schemaSql);
+    $schemaSql = preg_replace('/USE `[^`]+`;/', "USE `$db`;", $schemaSql);
+    $pdo->exec($schemaSql);
 
     // -----------------------------------------------------------------
     // 3. Insert demo data
@@ -149,7 +57,7 @@ try {
 
     // Demo agent
     $pdo->prepare("INSERT IGNORE INTO `users` (`name`,`email`,`password`,`role`,`phone`) VALUES (?,?,?,?,?)")
-        ->execute(['Sarah Johnson', 'sarah@bhsusa.com', password_hash('agent123', PASSWORD_DEFAULT), 'user', '+1 (212) 555-0198']);
+        ->execute(['Sarah Johnson', 'sarah@bhsusa.com', password_hash('agent123', PASSWORD_DEFAULT), 'user', '0975882554']);
 
     // Categories
     $cats = [
@@ -199,12 +107,13 @@ try {
         ['site_name', 'Hawassa Real Estate'],
         ['site_description', 'Luxury Real Estate in NYC, Hawassa, Hudson Valley, Bishoftu, New Jersey, Langano and Bahir Dar'],
         ['contact_email', 'info@bhsusa.com'],
-        ['contact_phone', '+1 (212) 555-0100'],
+        ['contact_phone', '0975882554'],
         ['footer_text', '© 2026 Hawassa Real Estate. All rights reserved.'],
     ];
     $stmt = $pdo->prepare("INSERT IGNORE INTO `site_settings` (`setting_key`,`setting_value`) VALUES (?,?)");
     foreach ($settings as $s) $stmt->execute($s);
 
+    file_put_contents($lockFile, 'Installed on ' . date('c'));
     $_SESSION['install_success'] = true;
     header('Location: ../index.php?installed=1');
     exit;

@@ -6,7 +6,9 @@ $is_agent = is_agent();
 $user_id = $_SESSION['user_id'];
 
 if ($is_agent) {
-    $posts = db()->query("SELECT bp.*, u.name AS author_name FROM blog_posts bp LEFT JOIN users u ON bp.author_id = u.id WHERE bp.author_id = $user_id ORDER BY bp.created_at DESC")->fetchAll();
+    $stmt = db()->prepare("SELECT bp.*, u.name AS author_name FROM blog_posts bp LEFT JOIN users u ON bp.author_id = u.id WHERE bp.author_id = ? ORDER BY bp.created_at DESC");
+    $stmt->execute([$user_id]);
+    $posts = $stmt->fetchAll();
 } else {
     $posts = db()->query("SELECT bp.*, u.name AS author_name FROM blog_posts bp LEFT JOIN users u ON bp.author_id = u.id ORDER BY bp.created_at DESC")->fetchAll();
 }

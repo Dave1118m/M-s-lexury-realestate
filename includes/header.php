@@ -18,6 +18,7 @@ $categories = get_categories();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo get_csrf_token(); ?>">
     <title><?php echo get_setting('site_name'); ?> | Luxury Real Estate</title>
     <meta name="description" content="<?php echo get_setting('site_description'); ?>">
     <link rel="stylesheet" href="<?php echo SITE_URL; ?>/assets/css/style.css">
@@ -39,10 +40,10 @@ $categories = get_categories();
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="container">
-            <span><i class="icon-phone"></i> <?php echo get_setting('contact_phone'); ?></span>
-            <span><i class="icon-mail"></i> <?php echo get_setting('contact_email'); ?></span>
+            <span><i class="icon-phone"></i> +251 975882554</span>
+            <span><i class="icon-mail"></i> mihrete90@gmail.com</span>
             <?php if (is_logged_in()): ?>
-                <span class="user-greeting">Welcome, <?php echo $_SESSION['user_name']; ?> | <a href="<?php echo SITE_URL; ?>/pages/logout.php">Logout</a></span>
+                <span class="user-greeting">Welcome, <?php echo htmlspecialchars($_SESSION['user_name'] ?? 'User', ENT_QUOTES, 'UTF-8'); ?> | <a href="<?php echo SITE_URL; ?>/pages/dashboard.php">Dashboard</a> | <a href="<?php echo SITE_URL; ?>/pages/logout.php">Logout</a></span>
             <?php else: ?>
                 <span><a href="<?php echo SITE_URL; ?>/pages/login.php">Sign In</a> | <a href="<?php echo SITE_URL; ?>/pages/register.php">Register</a></span>
             <?php endif; ?>

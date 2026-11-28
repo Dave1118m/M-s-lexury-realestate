@@ -22,6 +22,7 @@ switch ($method) {
         break;
 
     case 'POST':
+        require_csrf();
         $data = json_decode(file_get_contents('php://input'), true);
         $stmt = db()->prepare("INSERT INTO users (name, email, password, role, phone) VALUES (?,?,?,?,?)");
         $stmt->execute([$data['name'], $data['email'], password_hash($data['password'], PASSWORD_DEFAULT), $data['role'] ?? 'user', $data['phone'] ?? '']);
@@ -29,6 +30,7 @@ switch ($method) {
         break;
 
     case 'DELETE':
+        require_csrf();
         $id = $_GET['id'] ?? 0;
         $stmt = db()->prepare("DELETE FROM users WHERE id = ? AND id != ?");
         $stmt->execute([$id, $_SESSION['user_id']]);

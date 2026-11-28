@@ -19,12 +19,20 @@ if ($id) {
 
 $categories = db()->query("SELECT id, name FROM categories ORDER BY name")->fetchAll();
 $agents = db()->query("SELECT id, name FROM users WHERE role = 'agent' ORDER BY name")->fetchAll();
+
+$existing_images = [];
+if ($id) {
+    $stmt_img = db()->prepare("SELECT * FROM property_images WHERE property_id = ? ORDER BY is_primary DESC, sort_order ASC, id ASC");
+    $stmt_img->execute([$id]);
+    $existing_images = $stmt_img->fetchAll();
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo get_csrf_token(); ?>">
     <title><?php echo $id ? 'Edit' : 'Add'; ?> Property - Hawassa Admin</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/luxury.css">
@@ -73,6 +81,7 @@ $agents = db()->query("SELECT id, name FROM users WHERE role = 'agent' ORDER BY 
 
             <div class="admin-form">
                 <form id="propertyForm" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="id" value="<?php echo $id; ?>">
                     
                     <div class="form-row">
@@ -204,17 +213,17 @@ $agents = db()->query("SELECT id, name FROM users WHERE role = 'agent' ORDER BY 
                         </div>
                     </div>
 
-                    <h3 style="margin: 2rem 0 1rem; font-size: 1.2rem;">Media</h3>
+                    <h3 style="margin: 2rem 0 1rem; font-size: 1.2rem;">Media & Floor Plans</h3>
                     <div class="form-row">
                         <div class="form-group" style="margin-bottom: 2rem;">
-                            <label>Main Property Image</label>
+                            <label>Primary Cover Image</label>
                             <input type="file" name="image_main" accept="image/*" data-preview="#mainImagePreview">
                             <div class="image-preview-container">
-                                <img id="mainImagePreview" src="<?php echo !empty($property['image_main']) ? '../' . $property['image_main'] : ''; ?>" style="display: <?php echo !empty($property['image_main']) ? 'block' : 'none'; ?>;">
+                                <img id="mainImagePreview" src="<?php echo !empty($property['image_main']) ? (str_starts_with($property['image_main'], 'http') ? $property['image_main'] : '../' . $property['image_main']) : ''; ?>" style="display: <?php echo !empty($property['image_main']) ? 'block' : 'none'; ?>;">
                             </div>
                         </div>
                         <div class="form-group" style="margin-bottom: 2rem;">
-                            <label>Floor Plan Image</label>
+                            <label>Floor Plan Image or PDF</label>
                             <input type="file" name="floor_plan_image" accept="image/*,.pdf" data-preview="#floorPlanPreview">
                             <div class="image-preview-container">
                                 <?php if (!empty($property['floor_plan_image'])): ?>
@@ -229,6 +238,156 @@ $agents = db()->query("SELECT id, name FROM users WHERE role = 'agent' ORDER BY 
                             </div>
                         </div>
                     </div>
+
+                    <!-- Multi-Photo Gallery Upload Section -->
+                    <h3 style="margin: 2rem 0 1rem; font-size: 1.2rem;">Multi-Photo Gallery</h3>
+                    <div style="background: var(--color-gray-50); border: 2px dashed var(--color-gray-300); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; text-align: center;">
+                        <label for="galleryImagesInput" style="cursor: pointer; display: block;">
+                            <div style="font-size: 2rem; margin-bottom: 0.5rem;">📸</div>
+                            <strong style="color: var(--color-gold); font-size: 1rem;">Click to select multiple photos for the gallery</strong>
+                            <span style="display: block; font-size: 0.85rem; color: var(--color-gray-500); margin-top: 0.25rem;">Supported: JPG, PNG, WEBP (Max 10MB each). Select several files at once.</span>
+                        </label>
+                        <input type="file" name="gallery_images[]" id="galleryImagesInput" multiple accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="previewGalleryUploads(this)">
+                        
+                        <!-- Client-side preview list for newly selected images -->
+                        <div id="newGalleryPreview" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; justify-content: center;"></div>
+                    </div>
+
+                    <?php if (!empty($existing_images)): ?>
+                        <div style="margin-bottom: 2.5rem;">
+                            <h4 style="margin-bottom: 1rem; font-size: 1.05rem;">Manage Existing Gallery Photos (<?php echo count($existing_images); ?>)</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.25rem;">
+                                <?php foreach ($existing_images as $img): 
+                                    $img_src = str_starts_with($img['image_path'], 'http') ? $img['image_path'] : '../' . ltrim($img['image_path'], '/');
+                                ?>
+                                    <div class="existing-img-card" id="img-card-<?php echo $img['id']; ?>" style="border: 1px solid var(--color-gray-200); border-radius: 8px; overflow: hidden; background: #fff; box-shadow: var(--shadow-sm); position: relative;">
+                                        <div style="position: relative; height: 130px; overflow: hidden;">
+                                            <img src="<?php echo htmlspecialchars($img_src); ?>" alt="Gallery Image" style="width: 100%; height: 100%; object-fit: cover;">
+                                            <?php if ($img['is_primary']): ?>
+                                                <span style="position: absolute; top: 6px; left: 6px; background: var(--color-gold); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; text-transform: uppercase;">★ Primary Cover</span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <div style="padding: 0.75rem;">
+                                            <input type="text" id="caption-<?php echo $img['id']; ?>" value="<?php echo htmlspecialchars($img['caption'] ?? ''); ?>" placeholder="Caption..." style="width: 100%; padding: 0.4rem; font-size: 0.8rem; margin-bottom: 0.5rem; border: 1px solid var(--color-gray-300); border-radius: 4px;">
+                                            <div style="display: flex; justify-content: space-between; gap: 0.4rem;">
+                                                <button type="button" onclick="updateCaption(<?php echo $img['id']; ?>)" class="btn btn-sm" style="flex: 1; padding: 0.25rem 0.4rem; font-size: 0.75rem; background: var(--color-gray-100); color: var(--color-gray-700); border: 1px solid var(--color-gray-300);">Save</button>
+                                                <?php if (!$img['is_primary']): ?>
+                                                    <button type="button" onclick="setPrimaryImage(<?php echo $img['id']; ?>, <?php echo $id; ?>)" class="btn btn-sm" style="flex: 1.2; padding: 0.25rem 0.4rem; font-size: 0.75rem; background: var(--color-gold); color: #fff; border: none;">Set Cover</button>
+                                                <?php endif; ?>
+                                                <button type="button" onclick="deleteGalleryImage(<?php echo $img['id']; ?>)" class="btn btn-sm" style="padding: 0.25rem 0.5rem; font-size: 0.75rem; background: #e74c3c; color: #fff; border: none;">🗑️</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <button type="submit" class="btn btn-gold" id="submitBtn">Save Property</button>
+                    <div id="formMsg" style="margin-top: 1rem; font-weight: 500;"></div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/admin.js"></script>
+    <script>
+        function previewGalleryUploads(input) {
+            const previewContainer = document.getElementById('newGalleryPreview');
+            previewContainer.innerHTML = '';
+            if (input.files) {
+                Array.from(input.files).forEach((file, idx) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const thumb = document.createElement('div');
+                        thumb.style.cssText = 'position: relative; width: 90px; height: 90px; border-radius: 6px; overflow: hidden; border: 2px solid var(--color-gold); box-shadow: 0 2px 6px rgba(0,0,0,0.1);';
+                        thumb.innerHTML = `
+                            <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
+                            <span style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.65rem; text-align: center; padding: 2px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${file.name}</span>
+                        `;
+                        previewContainer.appendChild(thumb);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        async function setPrimaryImage(imageId, propertyId) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const formData = new FormData();
+            formData.append('action', 'set_primary_image');
+            formData.append('image_id', imageId);
+            formData.append('property_id', propertyId);
+
+            try {
+                const res = await fetch('../api/properties.php', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.reload();
+                } else {
+                    alert(data.error || 'Failed to update primary image.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error while setting cover image.');
+            }
+        }
+
+        async function updateCaption(imageId) {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const caption = document.getElementById('caption-' + imageId).value;
+            const formData = new FormData();
+            formData.append('action', 'update_caption');
+            formData.append('image_id', imageId);
+            formData.append('caption', caption);
+
+            try {
+                const res = await fetch('../api/properties.php', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Caption saved successfully.');
+                } else {
+                    alert(data.error || 'Failed to save caption.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error while saving caption.');
+            }
+        }
+
+        async function deleteGalleryImage(imageId) {
+            if (!confirm('Are you sure you want to permanently delete this photo?')) return;
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const formData = new FormData();
+            formData.append('action', 'delete_image');
+            formData.append('image_id', imageId);
+
+            try {
+                const res = await fetch('../api/properties.php', {
+                    method: 'POST',
+                    headers: { 'X-CSRF-Token': csrfToken },
+                    body: formData
+                });
+                const data = await res.json();
+                if (data.success) {
+                    const card = document.getElementById('img-card-' + imageId);
+                    if (card) card.remove();
+                } else {
+                    alert(data.error || 'Failed to delete image.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error while deleting image.');
+            }
+        }
 
                     <button type="submit" class="btn btn-gold" id="submitBtn">Save Property</button>
                     <div id="formMsg" style="margin-top: 1rem; font-weight: 500;"></div>

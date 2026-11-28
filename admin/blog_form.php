@@ -75,6 +75,7 @@ if ($id) {
             <h2><?php echo $id ? 'Edit' : 'Add'; ?> Insight / Blog Post</h2>
             <div class="admin-form">
                 <form action="../api/blog.php" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="id" value="<?php echo $id; ?>">
                     
                     <div class="form-group">

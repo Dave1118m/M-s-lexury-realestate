@@ -46,6 +46,7 @@ if ($id) {
             <h2><?php echo $id ? 'Edit' : 'Add'; ?> Testimonial</h2>
             <div class="admin-form">
                 <form id="tForm" action="../api/testimonials.php" method="POST" enctype="multipart/form-data">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="id" value="<?php echo $id; ?>">
                     
                     <div class="form-group">

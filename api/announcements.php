@@ -8,6 +8,7 @@ if (!is_logged_in() || !is_admin()) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $id = $_POST['id'] ?? 0;
     $title = $_POST['title'] ?? '';
     $content = $_POST['content'] ?? '';

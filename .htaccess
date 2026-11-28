@@ -1,18 +1,46 @@
 RewriteEngine On
 
-# Remove .php extension
+# ----------------------------------------------------
+# 1. Security Headers
+# ----------------------------------------------------
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ----------------------------------------------------
+# 2. Block Hidden & Sensitive Files & Directories
+# ----------------------------------------------------
+# Block all dotfiles (.env, .git, etc.)
+RewriteRule (^\.|/\.) - [F,L]
+
+# Block sensitive extensions
+<FilesMatch "\.(env|sql|log|lock|md|json|yml|yaml|bak|config|dist|sh|bat)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Block access to internal directories directly
+RewriteRule ^includes/ - [F,L]
+RewriteRule ^setup/ - [F,L]
+RewriteRule ^scripts/ - [F,L]
+RewriteRule ^migrations/ - [F,L]
+RewriteRule ^logs/ - [F,L]
+
+# Prevent directory indexing
+Options -Indexes
+
+# ----------------------------------------------------
+# 3. Clean URLs (Remove .php Extension)
+# ----------------------------------------------------
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}\.php -f
 RewriteRule ^(.*)$ $1.php [L]
 
-# Redirect to index
+# Default index
 DirectoryIndex index.php
 
-# Security: Block access to includes
-<FilesMatch "^(config|database|functions|auth)\.php$">
-    Order allow,deny
-    Deny from all
-</FilesMatch>
-
-# Error pages
-ErrorDocument 404 /404.php
+# Custom 404 Error page
+ErrorDocument 404 /realstate/404.php

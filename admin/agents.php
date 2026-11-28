@@ -9,6 +9,7 @@ $agents = db()->query("SELECT id, name, email, phone, role, created_at FROM user
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo get_csrf_token(); ?>">
     <title>Manage Agents - Hawassa Admin</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/luxury.css">
@@ -54,8 +55,8 @@ $agents = db()->query("SELECT id, name, email, phone, role, created_at FROM user
                             <td><?php echo $a['phone'] ?: '—'; ?></td>
                             <td><?php echo date('M j, Y', strtotime($a['created_at'])); ?></td>
                             <td>
-                                <a href="#" class="btn btn-dark btn-sm">Edit</a>
-                                <a href="#" class="btn btn-sm btn-delete" style="background: #e74c3c; color: white;">Delete</a>
+                                <a href="users.php" class="btn btn-dark btn-sm">Manage</a>
+                                <a href="#" class="btn btn-sm btn-delete" data-id="<?php echo $a['id']; ?>" style="background: #e74c3c; color: white;">Delete</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

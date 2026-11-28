@@ -6,10 +6,18 @@ $is_agent = is_agent();
 $user_id = $_SESSION['user_id'];
 
 if ($is_agent) {
-    $property_count = db()->query("SELECT COUNT(*) FROM properties WHERE agent_id = $user_id")->fetchColumn();
-    // Inquiries for properties owned by this agent
-    $inquiry_count = db()->query("SELECT COUNT(*) FROM inquiries i JOIN properties p ON i.property_id = p.id WHERE p.agent_id = $user_id")->fetchColumn();
-    $blog_count = db()->query("SELECT COUNT(*) FROM blog_posts WHERE author_id = $user_id")->fetchColumn();
+    $stmt1 = db()->prepare("SELECT COUNT(*) FROM properties WHERE agent_id = ?");
+    $stmt1->execute([$user_id]);
+    $property_count = $stmt1->fetchColumn();
+
+    $stmt2 = db()->prepare("SELECT COUNT(*) FROM inquiries i JOIN properties p ON i.property_id = p.id WHERE p.agent_id = ?");
+    $stmt2->execute([$user_id]);
+    $inquiry_count = $stmt2->fetchColumn();
+
+    $stmt3 = db()->prepare("SELECT COUNT(*) FROM blog_posts WHERE author_id = ?");
+    $stmt3->execute([$user_id]);
+    $blog_count = $stmt3->fetchColumn();
+
     // Agents shouldn't see total user count, just set to 0 or hide
     $user_count = 0; 
 } else {
@@ -58,6 +66,11 @@ if ($is_agent) {
         </aside>
         <main class="admin-main">
             <h2><?php echo $is_agent ? 'Agent Portal' : 'Dashboard'; ?></h2>
+            <?php if (!$is_agent): ?>
+                <div style="background: linear-gradient(135deg, #C9A96E 0%, #B08D4C 100%); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; color: #0D0D0D;">
+                    <p style="margin: 0; font-weight: 600; font-size: 1.1rem;">👤 Admin: <?php echo ADMIN_NAME; ?> | 📱 <?php echo ADMIN_PHONE; ?></p>
+                </div>
+            <?php endif; ?>
             <p style="color: var(--color-gray-500); margin-bottom: 2rem;">Welcome, <?php echo $_SESSION['user_name']; ?>!</p>
             <div class="stats-cards">
                 <div class="stat-card"><div class="number"><?php echo (int)$property_count; ?></div><div class="label">Total Properties</div></div>

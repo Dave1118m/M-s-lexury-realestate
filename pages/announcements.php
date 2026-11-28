@@ -54,16 +54,18 @@ $announcements = $stmt->fetchAll();
                         <?php if ($ann['property_id']): ?>
                             <div style="height: 220px; width: 100%; overflow: hidden;">
                                 <?php 
-                                // Determine image source - handle both full URLs and relative paths
+                                // Use property image from API endpoint for consistency with Unsplash fallback
                                 $img_src = '';
-                                if (!empty($ann['image_main'])) {
+                                if (!empty($ann['property_id'])) {
+                                    $img_src = '../api/image.php?id=' . $ann['property_id'] . '&size=large';
+                                } elseif (!empty($ann['image_main'])) {
                                     if (strpos($ann['image_main'], 'http') === 0) {
                                         $img_src = $ann['image_main'];
                                     } else {
                                         $img_src = '../' . $ann['image_main'];
                                     }
                                 } else {
-                                    $img_src = get_dynamic_property_image($ann['property_id']);
+                                    $img_src = get_dynamic_property_image($ann['property_id'] ?? 0);
                                 }
                                 ?>
                                 <img src="<?php echo $img_src; ?>" alt="<?php echo htmlspecialchars($ann['property_title'] ?? 'Property'); ?>" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">

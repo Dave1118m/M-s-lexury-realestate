@@ -32,8 +32,13 @@ function send_email($to, $subject, $body) {
         $mail->SMTPAuth   = true;
         $mail->Username   = SMTP_USER;
         $mail->Password   = SMTP_PASS;
-        $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-        $mail->Port       = 465;
+        $port = defined('SMTP_PORT') ? (int)SMTP_PORT : 587;
+        $mail->Port = $port;
+        if ($port === 465) {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
+        } else {
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        }
 
         // Recipients
         $mail->setFrom(SMTP_USER, SITE_NAME);

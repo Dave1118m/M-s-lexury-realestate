@@ -136,9 +136,13 @@ if (!$agent) {
             chatBox.appendChild(div);
             scrollToBottom();
             try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
                 await fetch('../api/user_agent_chat.php?action=send', {
                     method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-Token': csrfToken
+                    },
                     body: JSON.stringify({agent_id: agentId, message: text})
                 });
                 fetchMessages();

@@ -6,7 +6,9 @@ $is_agent = is_agent();
 $user_id = $_SESSION['user_id'];
 
 if ($is_agent) {
-    $properties = db()->query("SELECT p.*, c.name AS category_name FROM properties p LEFT JOIN categories c ON p.category_id = c.id WHERE p.agent_id = $user_id ORDER BY p.created_at DESC")->fetchAll();
+    $stmt = db()->prepare("SELECT p.*, c.name AS category_name FROM properties p LEFT JOIN categories c ON p.category_id = c.id WHERE p.agent_id = ? ORDER BY p.created_at DESC");
+    $stmt->execute([$user_id]);
+    $properties = $stmt->fetchAll();
 } else {
     $properties = db()->query("SELECT p.*, c.name AS category_name FROM properties p LEFT JOIN categories c ON p.category_id = c.id ORDER BY p.created_at DESC")->fetchAll();
 }
@@ -16,6 +18,7 @@ if ($is_agent) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?php echo get_csrf_token(); ?>">
     <title>Manage Properties - Hawassa Admin</title>
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/luxury.css">

@@ -8,6 +8,8 @@ if (!is_logged_in()) {
     exit;
 }
 
+require_csrf();
+
 $data = json_decode(file_get_contents('php://input'), true);
 $search_name = $data['search_name'] ?? 'Saved Search ' . date('M d, Y');
 $criteria = current($data['criteria'] ?? []); // Assuming criteria is passed as object
