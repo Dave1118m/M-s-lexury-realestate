@@ -12,6 +12,126 @@ if (isset($_SESSION['user_id'])) {
     }
 }
 $categories = get_categories();
+
+// Dynamic SEO, OpenGraph & Schema.org Graph Resolution
+$site_name = get_setting('site_name') ?: 'Hawassa Luxury Real Estate';
+$canonical_url = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . ($_SERVER['REQUEST_URI'] ?? '');
+$current_script = basename($_SERVER['PHP_SELF'] ?? '');
+
+// Auto-resolve property if viewing property.php
+if (!isset($property) && $current_script === 'property.php' && !empty($_GET['slug'])) {
+    $property = get_property($_GET['slug']);
+}
+
+// Auto-resolve blog post if viewing blog.php
+if (!isset($post) && $current_script === 'blog.php' && !empty($_GET['slug'])) {
+    $stmt_seo = db()->prepare("SELECT bp.*, u.name AS author_name FROM blog_posts bp LEFT JOIN users u ON bp.author_id = u.id WHERE bp.slug = ? AND bp.status = 'published'");
+    $stmt_seo->execute([$_GET['slug']]);
+    $post = $stmt_seo->fetch();
+}
+
+$seo_title = $site_name . ' | Ethiopia\'s Premier Luxury Real Estate';
+$seo_desc = get_setting('site_description') ?: 'Exclusive luxury residential villas, lakeside estates, and prime commercial developments across Hawassa, Addis Ababa, and Ethiopia.';
+$seo_image = SITE_URL . '/assets/images/logo.svg';
+$seo_type = 'website';
+$json_ld = null;
+
+if (isset($property) && is_array($property)) {
+    $seo_title = htmlspecialchars($property['title']) . ' | ' . format_price($property['price']) . ' | ' . $site_name;
+    $raw_desc = strip_tags($property['description'] ?? '');
+    $seo_desc = htmlspecialchars(mb_substr($raw_desc, 0, 155)) . '... Located in ' . htmlspecialchars($property['city'] . ', ' . $property['state']);
+    $seo_image = SITE_URL . '/api/image.php?id=' . (int)$property['id'] . '&size=large';
+    $seo_type = 'product';
+
+    $json_ld = [
+        '@context' => 'https://schema.org',
+        '@type' => 'RealEstateListing',
+        'name' => $property['title'],
+        'description' => mb_substr($raw_desc, 0, 250),
+        'url' => $canonical_url,
+        'image' => $seo_image,
+        'datePosted' => $property['created_at'] ?? date('Y-m-d'),
+        'offers' => [
+            '@type' => 'Offer',
+            'price' => (float)$property['price'],
+            'priceCurrency' => 'ETB',
+            'availability' => ($property['status'] === 'active' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut')
+        ],
+        'itemOffered' => [
+            '@type' => ($property['property_type'] === 'apartment' ? 'Apartment' : 'SingleFamilyResidence'),
+            'name' => $property['title'],
+            'numberOfRooms' => (int)($property['bedrooms'] ?? 1),
+            'numberOfBathroomsTotal' => (float)($property['bathrooms'] ?? 1),
+            'floorSize' => [
+                '@type' => 'QuantitativeValue',
+                'value' => round((float)($property['area_sqft'] ?? 0) * 0.092903),
+                'unitCode' => 'MTK'
+            ],
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $property['address'] ?? 'Lake View Boulevard',
+                'addressLocality' => $property['city'] ?? 'Hawassa',
+                'addressRegion' => $property['state'] ?? 'Sidama',
+                'addressCountry' => 'ET'
+            ]
+        ]
+    ];
+    if (!empty($property['latitude']) && !empty($property['longitude'])) {
+        $json_ld['itemOffered']['geo'] = [
+            '@type' => 'GeoCoordinates',
+            'latitude' => (float)$property['latitude'],
+            'longitude' => (float)$property['longitude']
+        ];
+    }
+} elseif (isset($post) && is_array($post)) {
+    $seo_title = htmlspecialchars($post['title']) . ' | ' . $site_name;
+    $raw_desc = strip_tags($post['excerpt'] ?? $post['content'] ?? '');
+    $seo_desc = htmlspecialchars(mb_substr($raw_desc, 0, 155)) . '...';
+    if (!empty($post['image'])) {
+        $seo_image = str_starts_with($post['image'], 'http') ? $post['image'] : SITE_URL . '/' . ltrim($post['image'], '/');
+    }
+    $seo_type = 'article';
+
+    $json_ld = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BlogPosting',
+        'headline' => $post['title'],
+        'description' => mb_substr($raw_desc, 0, 200),
+        'image' => $seo_image,
+        'author' => [
+            '@type' => 'Person',
+            'name' => $post['author_name'] ?? 'Managing Broker'
+        ],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => $site_name,
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => SITE_URL . '/assets/images/logo.svg'
+            ]
+        ],
+        'datePublished' => $post['created_at'] ?? date('Y-m-d'),
+        'url' => $canonical_url
+    ];
+} else {
+    $json_ld = [
+        '@context' => 'https://schema.org',
+        '@type' => 'RealEstateAgent',
+        'name' => $site_name,
+        'image' => SITE_URL . '/assets/images/logo.svg',
+        'url' => SITE_URL,
+        'telephone' => '+251 46 220 8900',
+        'email' => 'info@hawassarealestate.com',
+        'priceRange' => 'ETB 18,000,000 - 95,000,000',
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => 'Lake View Boulevard, Millennium Plaza Tower, 5th Floor',
+            'addressLocality' => 'Hawassa',
+            'addressRegion' => 'Sidama National Regional State',
+            'addressCountry' => 'ET'
+        ]
+    ];
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,8 +139,30 @@ $categories = get_categories();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo get_csrf_token(); ?>">
-    <title><?php echo get_setting('site_name'); ?> | Luxury Real Estate</title>
-    <meta name="description" content="<?php echo get_setting('site_description'); ?>">
+    <title><?php echo $seo_title; ?></title>
+    <meta name="description" content="<?php echo $seo_desc; ?>">
+    <link rel="canonical" href="<?php echo htmlspecialchars($canonical_url); ?>">
+
+    <!-- OpenGraph Social Metadata -->
+    <meta property="og:site_name" content="<?php echo htmlspecialchars($site_name); ?>">
+    <meta property="og:type" content="<?php echo $seo_type; ?>">
+    <meta property="og:title" content="<?php echo $seo_title; ?>">
+    <meta property="og:description" content="<?php echo $seo_desc; ?>">
+    <meta property="og:image" content="<?php echo htmlspecialchars($seo_image); ?>">
+    <meta property="og:url" content="<?php echo htmlspecialchars($canonical_url); ?>">
+
+    <!-- Twitter Card Metadata -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="<?php echo $seo_title; ?>">
+    <meta name="twitter:description" content="<?php echo $seo_desc; ?>">
+    <meta name="twitter:image" content="<?php echo htmlspecialchars($seo_image); ?>">
+
+    <?php if ($json_ld): ?>
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json">
+    <?php echo json_encode($json_ld, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE); ?>
+    </script>
+    <?php endif; ?>
     <link rel="stylesheet" href="<?php echo SITE_URL; ?>/assets/css/style.css">
     <link rel="stylesheet" href="<?php echo SITE_URL; ?>/assets/css/luxury.css">
     <link rel="stylesheet" href="<?php echo SITE_URL; ?>/assets/css/responsive.css">

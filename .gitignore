@@ -2,8 +2,16 @@
 .env
 
 # Logs and error dumps
-logs/
+logs/*
+!logs/.htaccess
+!logs/.gitkeep
 *.log
+
+# Backups runtime archives
+backups/db/*
+backups/media/*
+!backups/**/.gitkeep
+!backups/**/.htaccess
 
 # IDE and OS files
 .idea/

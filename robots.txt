@@ -1,0 +1,37 @@
+# Hawassa Luxury Real Estate Portal - Robots Exclusion Protocol
+User-agent: *
+Allow: /
+Allow: /index.php
+Allow: /pages/search.php
+Allow: /pages/property.php
+Allow: /pages/about.php
+Allow: /pages/agents.php
+Allow: /pages/blog.php
+Allow: /pages/contact.php
+Allow: /pages/terms.php
+Allow: /pages/privacy.php
+Allow: /pages/disclaimer.php
+Allow: /pages/announcements.php
+Allow: /assets/css/
+Allow: /assets/js/
+Allow: /assets/images/
+Allow: /api/image.php
+
+Disallow: /admin/
+Disallow: /api/
+Disallow: /includes/
+Disallow: /setup/
+Disallow: /scripts/
+Disallow: /migrations/
+Disallow: /logs/
+Disallow: /backups/
+Disallow: /pages/dashboard.php
+Disallow: /pages/agent_dashboard.php
+Disallow: /pages/login.php
+Disallow: /pages/register.php
+Disallow: /pages/payment_demo.php
+Disallow: /pages/receipt.php
+Disallow: /pages/reset_password.php
+Disallow: /pages/forgot_password.php
+
+Sitemap: http://localhost/realstate/sitemap.xml
