@@ -406,7 +406,7 @@ $res_code = 'HW-RES-' . str_pad($reservation['id'], 6, '0', STR_PAD_LEFT);
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Property Type & Specifications</span>
-                    <span class="detail-val"><?php echo htmlspecialchars(ucfirst($reservation['property_type'] ?: 'Residential')); ?> &bull; <?php echo (int)$reservation['bedrooms']; ?> Beds, <?php echo (int)$reservation['bathrooms']; ?> Baths (<?php echo number_format((int)$reservation['area_sqft']); ?> sqft)</span>
+                    <span class="detail-val"><?php echo htmlspecialchars(ucfirst($reservation['property_type'] ?: 'Residential')); ?> &bull; <?php echo (int)$reservation['bedrooms']; ?> Beds, <?php echo (int)$reservation['bathrooms']; ?> Baths &bull; <?php echo format_area((int)$reservation['area_sqft']); ?></span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Agreed Acquisition Price</span>

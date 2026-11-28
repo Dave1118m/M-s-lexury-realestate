@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     <div class="property-meta" style="display: flex; justify-content: space-between; border-top: 1px solid #f1f5f9; padding-top: 0.75rem; font-size: 0.82rem; color: #475569;">
                         <span>🛏 <strong>${beds}</strong> Beds</span>
                         <span>🛁 <strong>${baths}</strong> Baths</span>
-                        <span>📐 <strong>${sqft}</strong> sqft ${m2 ? `(${m2})` : ''}</span>
+                        <span>📐 <strong>${m2 || (sqft + ' sqft')}</strong></span>
                     </div>
                 </div>
             </div>`;

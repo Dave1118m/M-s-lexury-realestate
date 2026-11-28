@@ -39,14 +39,24 @@ $categories = get_categories();
 <body>
     <!-- Top Bar -->
     <div class="top-bar">
-        <div class="container">
-            <span><i class="icon-phone"></i> +251 975882554</span>
-            <span><i class="icon-mail"></i> mihrete90@gmail.com</span>
-            <?php if (is_logged_in()): ?>
-                <span class="user-greeting">Welcome, <?php echo htmlspecialchars($_SESSION['user_name'] ?? 'User', ENT_QUOTES, 'UTF-8'); ?> | <a href="<?php echo SITE_URL; ?>/pages/dashboard.php">Dashboard</a> | <a href="<?php echo SITE_URL; ?>/pages/logout.php">Logout</a></span>
-            <?php else: ?>
-                <span><a href="<?php echo SITE_URL; ?>/pages/login.php">Sign In</a> | <a href="<?php echo SITE_URL; ?>/pages/register.php">Register</a></span>
-            <?php endif; ?>
+        <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <div style="display: flex; gap: 1.5rem; align-items: center;">
+                <span><i class="icon-phone"></i> +251 975882554</span>
+                <span><i class="icon-mail"></i> info@hawassarealestate.com</span>
+            </div>
+            <div style="display: flex; gap: 1.25rem; align-items: center;">
+                <?php $curr = get_current_currency(); ?>
+                <span class="currency-switch" style="display: inline-flex; align-items: center; background: rgba(200, 169, 110, 0.15); padding: 0.15rem 0.35rem; border-radius: 4px; border: 1px solid rgba(200, 169, 110, 0.3); font-size: 0.75rem; font-weight: 700;">
+                    <a href="<?php echo update_query_string(['currency' => 'ETB']); ?>" style="padding: 0.15rem 0.45rem; border-radius: 3px; text-decoration: none; <?php echo $curr === 'ETB' ? 'background: var(--color-gold); color: #000;' : 'color: var(--color-gray-600);'; ?>">ETB</a>
+                    <span style="color: rgba(200, 169, 110, 0.4); margin: 0 0.1rem;">|</span>
+                    <a href="<?php echo update_query_string(['currency' => 'USD']); ?>" style="padding: 0.15rem 0.45rem; border-radius: 3px; text-decoration: none; <?php echo $curr === 'USD' ? 'background: var(--color-gold); color: #000;' : 'color: var(--color-gray-600);'; ?>">$ USD</a>
+                </span>
+                <?php if (is_logged_in()): ?>
+                    <span class="user-greeting">Welcome, <?php echo htmlspecialchars($_SESSION['user_name'] ?? 'User', ENT_QUOTES, 'UTF-8'); ?> | <a href="<?php echo SITE_URL; ?>/pages/dashboard.php">Dashboard</a> | <a href="<?php echo SITE_URL; ?>/pages/logout.php">Logout</a></span>
+                <?php else: ?>
+                    <span><a href="<?php echo SITE_URL; ?>/pages/login.php">Sign In</a> | <a href="<?php echo SITE_URL; ?>/pages/register.php">Register</a></span>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 
@@ -74,18 +84,14 @@ $categories = get_categories();
                     <li class="dropdown">
                         <a href="<?php echo SITE_URL; ?>/pages/search.php">Properties ▾</a>
                         <ul class="dropdown-menu">
-                            <li><a href="<?php echo SITE_URL; ?>/pages/search.php" style="font-weight: bold; color: var(--color-gold);">All Properties</a></li>
+                            <li><a href="<?php echo SITE_URL; ?>/pages/search.php" style="font-weight: bold; color: var(--color-gold);">All Prime Locations</a></li>
                             <li><hr style="border-color: var(--color-gray-200); margin: 0.5rem 0;"></li>
                             <?php foreach ($categories as $cat): 
                                 $cat_name = trim($cat['name']);
                                 if ($cat_name === '' || $cat_name === '.') continue;
                             ?>
-                                <li><a href="<?php echo SITE_URL; ?>/pages/search.php?category=<?php echo $cat['slug']; ?>"><?php echo $cat['name']; ?></a></li>
+                                <li><a href="<?php echo SITE_URL; ?>/pages/search.php?category=<?php echo urlencode($cat['slug']); ?>"><?php echo htmlspecialchars($cat['name']); ?></a></li>
                             <?php endforeach; ?>
-                            <li><a href="<?php echo SITE_URL; ?>/pages/search.php?q=Addis Ababa">Addis Ababa</a></li>
-                            <li><a href="<?php echo SITE_URL; ?>/pages/search.php?q=Hawassa">The Hawassa</a></li>
-                            <li><a href="<?php echo SITE_URL; ?>/pages/search.php?q=Bishoftu">Bishoftu</a></li>
-                            <li><a href="<?php echo SITE_URL; ?>/pages/search.php?q=Bahir Dar">Bahir Dar</a></li>
                         </ul>
                     </li>
                     <li class="dropdown">

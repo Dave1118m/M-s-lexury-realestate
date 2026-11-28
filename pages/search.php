@@ -190,7 +190,7 @@ $property_type = $_GET['property_type'] ?? '';
                         <option value="newest">Featured & Newest</option>
                         <option value="price_asc">Price: Low to High</option>
                         <option value="price_desc">Price: High to Low</option>
-                        <option value="area_desc">Largest Area ($m^2$)</option>
+                        <option value="area_desc">Largest Area (m²)</option>
                         <option value="bedrooms_desc">Most Bedrooms</option>
                     </select>
                 </div>

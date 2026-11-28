@@ -141,6 +141,10 @@ define('RESERVATION_HOLD_PERCENT', 0.02); // 2% Hold Deposit
 define('RESERVATION_ADMIN_FEE', 7500.00); // 7,500 ETB Flat processing / escrow admin fee
 define('RESERVATION_EXPIRY_HOURS', 48); // 48 Hours verification window
 
+// Currency & Exchange Rates
+define('DEFAULT_CURRENCY', env('DEFAULT_CURRENCY', 'ETB'));
+define('ETB_USD_RATE', (float)env('ETB_USD_RATE', 125.0)); // 1 USD = 125 ETB (configurable)
+
 // ----------------------------------------------------
 // 4. Hardened Session Initialization
 // ----------------------------------------------------

@@ -147,13 +147,91 @@ function sanitize($data) {
     return htmlspecialchars(trim($data), ENT_QUOTES, 'UTF-8');
 }
 
-function format_price($price) {
-    if ($price >= 1000000) {
-        return '$' . number_format($price / 1000000, 1) . 'M';
-    } elseif ($price >= 1000) {
-        return '$' . number_format($price / 1000, 1) . 'K';
+/**
+ * Get current active currency (ETB default, with USD conversion option)
+ * @return string 'ETB' or 'USD'
+ */
+function get_current_currency() {
+    if (isset($_GET['currency'])) {
+        $curr = strtoupper(trim($_GET['currency']));
+        if (in_array($curr, ['ETB', 'USD'])) {
+            $_SESSION['currency'] = $curr;
+            if (!headers_sent()) {
+                setcookie('currency', $curr, time() + (86400 * 30), '/');
+            }
+            return $curr;
+        }
     }
-    return '$' . number_format($price);
+    return $_SESSION['currency'] ?? $_COOKIE['currency'] ?? (defined('DEFAULT_CURRENCY') ? DEFAULT_CURRENCY : 'ETB');
+}
+
+/**
+ * Format price in ETB (default) or USD with optional compact display
+ * @param float|int $price Price in ETB
+ * @param string|null $currency 'ETB' | 'USD' | null (auto-detect)
+ * @param bool $compact If true, outputs e.g. 15.5M ETB instead of 15,500,000 ETB
+ * @return string Formatted price
+ */
+function format_price($price, $currency = null, $compact = false) {
+    $price = (float)$price;
+    if ($currency === null) {
+        $currency = get_current_currency();
+    }
+    $currency = strtoupper($currency);
+
+    if ($currency === 'USD') {
+        $rate = defined('ETB_USD_RATE') && ETB_USD_RATE > 0 ? ETB_USD_RATE : 125.0;
+        $usd_price = $price / $rate;
+        if ($compact) {
+            if ($usd_price >= 1000000) {
+                return '$' . number_format($usd_price / 1000000, 1) . 'M USD';
+            } elseif ($usd_price >= 1000) {
+                return '$' . number_format($usd_price / 1000, 1) . 'K USD';
+            }
+            return '$' . number_format($usd_price, 0) . ' USD';
+        }
+        return '$' . number_format($usd_price, 2) . ' USD';
+    }
+
+    // Default ETB
+    if ($compact) {
+        if ($price >= 1000000) {
+            return number_format($price / 1000000, 1) . 'M ETB';
+        } elseif ($price >= 1000) {
+            return number_format($price / 1000, 1) . 'K ETB';
+        }
+        return number_format($price, 0) . ' ETB';
+    }
+    return number_format($price, 2) . ' ETB';
+}
+
+/**
+ * Format property area in square meters (Kare / m²) and square feet
+ * @param int|float $sqft Area in square feet
+ * @param bool $compact If true, returns primary m² only
+ * @return string
+ */
+function format_area($sqft, $compact = false) {
+    $sqft = (float)$sqft;
+    $sqm = round($sqft * 0.092903);
+    if ($compact) {
+        return number_format($sqm) . ' m²';
+    }
+    return number_format($sqm) . ' m² (' . number_format($sqft) . ' sqft)';
+}
+
+/**
+ * Helper to update current URL query string parameters for toggles (e.g. currency)
+ * @param array $params Query parameters to set or update
+ * @return string Relative URL with merged query string
+ */
+function update_query_string($params = []) {
+    $query = $_GET;
+    foreach ($params as $k => $v) {
+        $query[$k] = $v;
+    }
+    $base = explode('?', $_SERVER['REQUEST_URI'] ?? '')[0];
+    return htmlspecialchars($base . (!empty($query) ? '?' . http_build_query($query) : ''));
 }
 
 function slugify($text) {

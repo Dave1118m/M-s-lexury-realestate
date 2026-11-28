@@ -100,7 +100,12 @@ if (is_logged_in()) {
                             <?php echo $property['address']; ?>, <?php echo $property['city']; ?>, <?php echo $property['state']; ?> <?php echo $property['zip']; ?>
                         </p>
                     </div>
-                    <div class="price"><?php echo format_price($property['price']); ?></div>
+                    <div class="price">
+                        <?php echo format_price($property['price']); ?>
+                        <small style="display: block; font-size: 0.85rem; font-weight: 400; color: var(--color-gray-500); margin-top: 0.25rem;">
+                            ≈ <?php echo format_price($property['price'], get_current_currency() === 'ETB' ? 'USD' : 'ETB'); ?>
+                        </small>
+                    </div>
                 </div>
 
                 <!-- Meta -->
@@ -114,8 +119,8 @@ if (is_logged_in()) {
                         <div class="meta-label">Bathrooms</div>
                     </div>
                     <div class="meta-item">
-                        <div class="meta-value"><?php echo number_format($property['area_sqft']); ?></div>
-                        <div class="meta-label">Sq Ft</div>
+                        <div class="meta-value"><?php echo format_area($property['area_sqft'], true); ?></div>
+                        <div class="meta-label">Area (<?php echo number_format($property['area_sqft']); ?> sqft)</div>
                     </div>
                     <div class="meta-item">
                         <div class="meta-value"><?php echo ucfirst($property['property_type']); ?></div>

@@ -44,20 +44,20 @@ $testimonials = get_testimonials();
     <div class="container">
         <div class="stats-grid">
             <div>
-                <div class="stat-number counter" data-target="150">0</div>
+                <div class="stat-number counter" data-target="12">0</div>
                 <div class="stat-label">Years of Excellence</div>
             </div>
             <div>
-                <div class="stat-number counter" data-target="2500">0</div>
-                <div class="stat-label">Expert Agents</div>
+                <div class="stat-number counter" data-target="500">0</div>
+                <div class="stat-label">Elite Clients Served</div>
             </div>
             <div>
-                <div class="stat-number counter" data-target="45000">0</div>
-                <div class="stat-label">Properties Sold</div>
+                <div class="stat-number counter" data-target="100">0</div>
+                <div class="stat-label">% Verified Title Deeds</div>
             </div>
             <div>
-                <div class="stat-number counter" data-target="15">0</div>
-                <div class="stat-label">Billion in Sales</div>
+                <div class="stat-number counter" data-target="3">0</div>
+                <div class="stat-label">Billion ETB in Volume</div>
             </div>
         </div>
     </div>
@@ -85,7 +85,7 @@ $testimonials = get_testimonials();
                         <div class="property-meta">
                             <span>🛏 <?php echo $property['bedrooms']; ?> Beds</span>
                             <span>🛁 <?php echo $property['bathrooms']; ?> Baths</span>
-                            <span>📐 <?php echo number_format($property['area_sqft']); ?> sqft</span>
+                            <span>📐 <?php echo format_area($property['area_sqft'], true); ?></span>
                         </div>
                     </div>
                 </div>
