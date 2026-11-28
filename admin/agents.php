@@ -32,10 +32,14 @@ $agents = db()->query("SELECT id, name, email, phone, role, created_at FROM user
             <h3>Hawassa Admin</h3>
             <a href="dashboard.php">📊 Dashboard</a>
             <a href="properties.php">🏠 Properties</a>
-            <a href="agents.php">👥 Agents</a>
+            <a href="inquiries.php">📋 Leads & Inquiries</a>
+            <a href="tours.php">📅 Tour Schedules</a>
+            <a href="reservations.php">💳 Reservations</a>
+            <a href="agents.php" style="color: var(--color-gold);">👥 Agents</a>
             <a href="blog.php">📝 Blog</a>
             <a href="users.php">👤 Users</a>
             <a href="logout.php" style="color: #e74c3c;">🚪 Logout</a>
+            <a href="../pages/agent_dashboard.php" style="color: #3498db; margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">⬅️ Back to Frontend</a>
         </aside>
         <main class="admin-main">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">

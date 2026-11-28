@@ -128,14 +128,20 @@ CREATE TABLE IF NOT EXISTS `blog_posts` (
 CREATE TABLE IF NOT EXISTS `inquiries` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `property_id` INT DEFAULT NULL,
+    `agent_id` INT DEFAULT NULL,
     `name` VARCHAR(100) NOT NULL,
     `email` VARCHAR(100) NOT NULL,
     `phone` VARCHAR(20) DEFAULT NULL,
+    `preferred_time` VARCHAR(50) DEFAULT 'Anytime',
     `message` TEXT DEFAULT NULL,
+    `status` ENUM('new', 'contacted', 'converted', 'closed') DEFAULT 'new',
+    `notes` TEXT DEFAULT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     KEY `property_id` (`property_id`),
+    KEY `idx_inquiries_agent_status` (`agent_id`, `status`),
     KEY `idx_inquiries_created` (`created_at` DESC),
-    CONSTRAINT `fk_inquiries_property` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE SET NULL
+    CONSTRAINT `fk_inquiries_property` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_inquiries_agent` FOREIGN KEY (`agent_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
@@ -236,18 +242,27 @@ CREATE TABLE IF NOT EXISTS `payments` (
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `tour_schedules` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `user_id` INT NOT NULL,
+    `user_id` INT DEFAULT NULL,
+    `guest_name` VARCHAR(100) DEFAULT NULL,
+    `guest_email` VARCHAR(100) DEFAULT NULL,
+    `guest_phone` VARCHAR(20) DEFAULT NULL,
     `property_id` INT NOT NULL,
+    `agent_id` INT DEFAULT NULL,
     `tour_date` DATE NOT NULL,
     `tour_time` TIME NOT NULL,
     `tour_type` ENUM('in-person', 'video') DEFAULT 'in-person',
-    `status` ENUM('pending', 'approved', 'rejected') DEFAULT 'pending',
+    `status` ENUM('pending', 'approved', 'rejected', 'completed', 'cancelled') DEFAULT 'pending',
+    `meeting_link` VARCHAR(255) DEFAULT NULL,
+    `agent_notes` TEXT DEFAULT NULL,
     `message` TEXT DEFAULT NULL,
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     KEY `user_id` (`user_id`),
     KEY `property_id` (`property_id`),
+    KEY `idx_tours_agent_status` (`agent_id`, `status`),
+    KEY `idx_tours_date` (`tour_date`),
     CONSTRAINT `fk_tours_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
-    CONSTRAINT `fk_tours_property` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE CASCADE
+    CONSTRAINT `fk_tours_property` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_tours_agent` FOREIGN KEY (`agent_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

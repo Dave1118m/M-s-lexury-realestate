@@ -141,6 +141,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Error reporting (disable in production)
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
 // ----------------------------------------------------
 // 5. Core Services
 // ----------------------------------------------------

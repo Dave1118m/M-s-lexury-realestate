@@ -18,6 +18,10 @@ if ($is_agent) {
     $stmt3->execute([$user_id]);
     $blog_count = $stmt3->fetchColumn();
 
+    $stmt4 = db()->prepare("SELECT COUNT(*) FROM tour_schedules ts JOIN properties p ON ts.property_id = p.id WHERE p.agent_id = ?");
+    $stmt4->execute([$user_id]);
+    $tour_count = $stmt4->fetchColumn();
+
     // Agents shouldn't see total user count, just set to 0 or hide
     $user_count = 0; 
 } else {
@@ -25,6 +29,7 @@ if ($is_agent) {
     $user_count = db()->query("SELECT COUNT(*) FROM users")->fetchColumn();
     $inquiry_count = db()->query("SELECT COUNT(*) FROM inquiries")->fetchColumn();
     $blog_count = db()->query("SELECT COUNT(*) FROM blog_posts")->fetchColumn();
+    $tour_count = db()->query("SELECT COUNT(*) FROM tour_schedules")->fetchColumn();
 }
 ?>
 <!DOCTYPE html>
@@ -54,6 +59,9 @@ if ($is_agent) {
             <h3><?php echo $is_agent ? 'Agent Portal' : 'Hawassa Admin'; ?></h3>
             <a href="dashboard.php">📊 Dashboard</a>
             <a href="properties.php">🏠 Properties</a>
+            <a href="inquiries.php">📋 Leads & Inquiries</a>
+            <a href="tours.php">📅 Tour Schedules</a>
+            <a href="reservations.php">💳 Reservations</a>
             <?php if (!$is_agent): ?>
                 <a href="agents.php">👥 Agents</a>
             <?php endif; ?>
@@ -73,12 +81,13 @@ if ($is_agent) {
             <?php endif; ?>
             <p style="color: var(--color-gray-500); margin-bottom: 2rem;">Welcome, <?php echo $_SESSION['user_name']; ?>!</p>
             <div class="stats-cards">
-                <div class="stat-card"><div class="number"><?php echo (int)$property_count; ?></div><div class="label">Total Properties</div></div>
+                <a href="properties.php" style="text-decoration: none; color: inherit;"><div class="stat-card"><div class="number"><?php echo (int)$property_count; ?></div><div class="label">Total Properties</div></div></a>
+                <a href="inquiries.php" style="text-decoration: none; color: inherit;"><div class="stat-card"><div class="number"><?php echo (int)$inquiry_count; ?></div><div class="label">Leads & Inquiries</div></div></a>
+                <a href="tours.php" style="text-decoration: none; color: inherit;"><div class="stat-card"><div class="number"><?php echo (int)$tour_count; ?></div><div class="label">Tour Appointments</div></div></a>
                 <?php if (!$is_agent): ?>
-                    <div class="stat-card"><div class="number"><?php echo (int)$user_count; ?></div><div class="label">Total Users</div></div>
+                    <a href="users.php" style="text-decoration: none; color: inherit;"><div class="stat-card"><div class="number"><?php echo (int)$user_count; ?></div><div class="label">Total Users</div></div></a>
                 <?php endif; ?>
-                <div class="stat-card"><div class="number"><?php echo (int)$inquiry_count; ?></div><div class="label">Inquiries</div></div>
-                <div class="stat-card"><div class="number"><?php echo (int)$blog_count; ?></div><div class="label">Blog Posts</div></div>
+                <a href="blog.php" style="text-decoration: none; color: inherit;"><div class="stat-card"><div class="number"><?php echo (int)$blog_count; ?></div><div class="label">Blog Posts</div></div></a>
             </div>
             
             <!-- Chart Container -->

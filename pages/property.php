@@ -228,6 +228,148 @@ if (is_logged_in()) {
                     </div>
                 </div>
 
+                <!-- Luxury Lead Capture & Tour Scheduling Widget -->
+                <?php
+                $user_logged_in = is_logged_in();
+                $prefill_name = $user_logged_in ? ($_SESSION['user_name'] ?? '') : '';
+                $prefill_email = $user_logged_in ? ($_SESSION['user_email'] ?? '') : '';
+                $prefill_phone = '';
+                if ($user_logged_in) {
+                    $u_stmt = db()->prepare("SELECT phone FROM users WHERE id = ?");
+                    $u_stmt->execute([$_SESSION['user_id']]);
+                    $prefill_phone = $u_stmt->fetchColumn() ?: '';
+                }
+                ?>
+                <div class="lead-capture-card" style="margin-top: 1.5rem; background: #fff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.07); border: 1px solid rgba(201, 169, 110, 0.25); overflow: hidden;">
+                    <!-- Widget Tab Switchers -->
+                    <div style="display: flex; border-bottom: 1px solid #eaeaea; background: #fdfdfd;">
+                        <button type="button" id="tabBtnInquire" class="lead-tab-btn active" onclick="switchLeadTab('inquire')" style="flex: 1; padding: 0.9rem 0.5rem; font-weight: 600; font-size: 0.88rem; border: none; background: #fff; cursor: pointer; color: var(--color-black); border-bottom: 2px solid var(--color-gold); transition: all 0.2s;">
+                            💬 Send Inquiry
+                        </button>
+                        <button type="button" id="tabBtnTour" class="lead-tab-btn" onclick="switchLeadTab('tour')" style="flex: 1; padding: 0.9rem 0.5rem; font-weight: 600; font-size: 0.88rem; border: none; background: #f8f9fa; cursor: pointer; color: #777; border-bottom: 2px solid transparent; transition: all 0.2s;">
+                            📅 Schedule Tour
+                        </button>
+                    </div>
+
+                    <div style="padding: 1.5rem;">
+                        <!-- TAB 1: INQUIRE FORM -->
+                        <div id="leadPanelInquire">
+                            <div id="inquiryAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem;"></div>
+
+                            <form id="propertyInquiryForm">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="property_id" value="<?php echo (int)$property['id']; ?>">
+                                <!-- Anti-spam Honeypot -->
+                                <input type="text" name="website" style="display:none;" tabindex="-1" autocomplete="off">
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Full Name *</label>
+                                    <input type="text" name="name" required value="<?php echo htmlspecialchars($prefill_name); ?>" placeholder="e.g. John Doe" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                </div>
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Email Address *</label>
+                                    <input type="email" name="email" required value="<?php echo htmlspecialchars($prefill_email); ?>" placeholder="e.g. john@example.com" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                </div>
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Phone / WhatsApp</label>
+                                    <input type="tel" name="phone" value="<?php echo htmlspecialchars($prefill_phone); ?>" placeholder="+251 911 234 567" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                </div>
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Preferred Contact Time</label>
+                                    <select name="preferred_time" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; background: #fff;">
+                                        <option value="Anytime">Anytime</option>
+                                        <option value="Morning (9AM - 12PM)">Morning (9AM - 12PM)</option>
+                                        <option value="Afternoon (12PM - 5PM)">Afternoon (12PM - 5PM)</option>
+                                        <option value="Evening (5PM - 8PM)">Evening (5PM - 8PM)</option>
+                                    </select>
+                                </div>
+
+                                <div style="margin-bottom: 1.25rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Your Message *</label>
+                                    <textarea name="message" rows="3" required style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; resize: vertical; font-family: inherit;">I am interested in <?php echo htmlspecialchars($property['title']); ?>. Please send me additional details and advisory information.</textarea>
+                                </div>
+
+                                <button type="submit" id="inquirySubmitBtn" class="btn btn-gold" style="width: 100%; padding: 0.75rem; font-weight: 600; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem;">
+                                    Send Inquiry
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- TAB 2: SCHEDULE TOUR FORM -->
+                        <div id="leadPanelTour" style="display: none;">
+                            <div id="tourAlert" style="display: none; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem; margin-bottom: 1rem;"></div>
+
+                            <form id="propertyTourForm">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="property_id" value="<?php echo (int)$property['id']; ?>">
+                                <!-- Anti-spam Honeypot -->
+                                <input type="text" name="website" style="display:none;" tabindex="-1" autocomplete="off">
+
+                                <!-- Tour Type Selector -->
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.5rem;">Select Tour Type</label>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                                        <label id="tourTypeOptionInPerson" class="tour-type-card active" onclick="selectTourType('in_person')" style="padding: 0.65rem 0.5rem; border: 1.5px solid var(--color-gold); background: #fdfaf4; border-radius: 6px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                            <input type="radio" name="tour_type" value="in_person" checked style="display: none;">
+                                            <div style="font-size: 1.1rem; margin-bottom: 0.2rem;">🚶‍♂️</div>
+                                            <div style="font-weight: 600; font-size: 0.78rem; color: #111;">In-Person</div>
+                                        </label>
+                                        <label id="tourTypeOptionVideo" class="tour-type-card" onclick="selectTourType('video')" style="padding: 0.65rem 0.5rem; border: 1px solid #ddd; background: #fff; border-radius: 6px; text-align: center; cursor: pointer; transition: all 0.2s;">
+                                            <input type="radio" name="tour_type" value="video" style="display: none;">
+                                            <div style="font-size: 1.1rem; margin-bottom: 0.2rem;">🎥</div>
+                                            <div style="font-weight: 600; font-size: 0.78rem; color: #555;">Live Video</div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.85rem;">
+                                    <div>
+                                        <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Tour Date *</label>
+                                        <input type="date" name="tour_date" required min="<?php echo date('Y-m-d', strtotime('+1 day')); ?>" max="<?php echo date('Y-m-d', strtotime('+60 days')); ?>" value="<?php echo date('Y-m-d', strtotime('+2 days')); ?>" style="width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Time Slot *</label>
+                                        <select name="tour_time" required style="width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.85rem; background: #fff;">
+                                            <option value="10:00:00">10:00 AM</option>
+                                            <option value="11:30:00">11:30 AM</option>
+                                            <option value="14:00:00">02:00 PM</option>
+                                            <option value="15:30:00">03:30 PM</option>
+                                            <option value="17:00:00">05:00 PM</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Full Name *</label>
+                                    <input type="text" name="name" required value="<?php echo htmlspecialchars($prefill_name); ?>" placeholder="e.g. John Doe" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                </div>
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Email Address *</label>
+                                    <input type="email" name="email" required value="<?php echo htmlspecialchars($prefill_email); ?>" placeholder="e.g. john@example.com" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                </div>
+
+                                <div style="margin-bottom: 0.85rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Phone / WhatsApp *</label>
+                                    <input type="tel" name="phone" required value="<?php echo htmlspecialchars($prefill_phone); ?>" placeholder="+251 911 234 567" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                </div>
+
+                                <div style="margin-bottom: 1.25rem;">
+                                    <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Special Notes</label>
+                                    <textarea name="message" rows="2" placeholder="Any specific requirements or questions..." style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; resize: vertical; font-family: inherit;"></textarea>
+                                </div>
+
+                                <button type="submit" id="tourSubmitBtn" class="btn btn-gold" style="width: 100%; padding: 0.75rem; font-weight: 600; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.85rem;">
+                                    Request Appointment
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
 
             </div>
         </div>
@@ -263,14 +405,156 @@ if (is_logged_in()) {
 </section>
 
 <script>
+// Lead Capture Tab & Tour Type Controllers
+function switchLeadTab(tab) {
+    const btnInquire = document.getElementById('tabBtnInquire');
+    const btnTour = document.getElementById('tabBtnTour');
+    const panelInquire = document.getElementById('leadPanelInquire');
+    const panelTour = document.getElementById('leadPanelTour');
+
+    if (tab === 'inquire') {
+        panelInquire.style.display = 'block';
+        panelTour.style.display = 'none';
+        btnInquire.style.background = '#fff';
+        btnInquire.style.color = 'var(--color-black)';
+        btnInquire.style.borderBottom = '2px solid var(--color-gold)';
+        btnTour.style.background = '#f8f9fa';
+        btnTour.style.color = '#777';
+        btnTour.style.borderBottom = '2px solid transparent';
+    } else {
+        panelInquire.style.display = 'none';
+        panelTour.style.display = 'block';
+        btnTour.style.background = '#fff';
+        btnTour.style.color = 'var(--color-black)';
+        btnTour.style.borderBottom = '2px solid var(--color-gold)';
+        btnInquire.style.background = '#f8f9fa';
+        btnInquire.style.color = '#777';
+        btnInquire.style.borderBottom = '2px solid transparent';
+    }
+}
+
+function selectTourType(type) {
+    const optInPerson = document.getElementById('tourTypeOptionInPerson');
+    const optVideo = document.getElementById('tourTypeOptionVideo');
+    const radioInPerson = optInPerson.querySelector('input');
+    const radioVideo = optVideo.querySelector('input');
+
+    if (type === 'in_person') {
+        radioInPerson.checked = true;
+        optInPerson.style.borderColor = 'var(--color-gold)';
+        optInPerson.style.background = '#fdfaf4';
+        optInPerson.querySelector('div:last-child').style.color = '#111';
+
+        optVideo.style.borderColor = '#ddd';
+        optVideo.style.background = '#fff';
+        optVideo.querySelector('div:last-child').style.color = '#555';
+    } else {
+        radioVideo.checked = true;
+        optVideo.style.borderColor = 'var(--color-gold)';
+        optVideo.style.background = '#fdfaf4';
+        optVideo.querySelector('div:last-child').style.color = '#111';
+
+        optInPerson.style.borderColor = '#ddd';
+        optInPerson.style.background = '#fff';
+        optInPerson.querySelector('div:last-child').style.color = '#555';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
-    // Inquiry Form (if exists)
-    const inquiryForm = document.getElementById('inquiryForm');
+    // 1. Asynchronous Property Inquiry Submission
+    const inquiryForm = document.getElementById('propertyInquiryForm');
+    const inquiryAlert = document.getElementById('inquiryAlert');
+    const inquirySubmitBtn = document.getElementById('inquirySubmitBtn');
+
     if (inquiryForm) {
-        inquiryForm.addEventListener('submit', function(e) {
+        inquiryForm.addEventListener('submit', async function(e) {
             e.preventDefault();
-            alert('Thank you for your inquiry! An agent will contact you shortly.');
-            this.reset();
+            inquirySubmitBtn.disabled = true;
+            const originalBtnText = inquirySubmitBtn.innerHTML;
+            inquirySubmitBtn.innerHTML = '<span>⏳ Sending Inquiry...</span>';
+            inquiryAlert.style.display = 'none';
+
+            try {
+                const formData = new FormData(inquiryForm);
+                const res = await fetch('../api/contact.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    inquiryAlert.style.display = 'block';
+                    inquiryAlert.style.background = '#d4edda';
+                    inquiryAlert.style.color = '#155724';
+                    inquiryAlert.style.border = '1px solid #c3e6cb';
+                    inquiryAlert.innerHTML = '✓ ' + (data.message || 'Your inquiry was sent successfully!');
+                    inquiryForm.reset();
+                } else {
+                    inquiryAlert.style.display = 'block';
+                    inquiryAlert.style.background = '#f8d7da';
+                    inquiryAlert.style.color = '#721c24';
+                    inquiryAlert.style.border = '1px solid #f5c6cb';
+                    inquiryAlert.innerHTML = '⚠ ' + (data.error || 'Failed to submit inquiry. Please try again.');
+                }
+            } catch (err) {
+                inquiryAlert.style.display = 'block';
+                inquiryAlert.style.background = '#f8d7da';
+                inquiryAlert.style.color = '#721c24';
+                inquiryAlert.style.border = '1px solid #f5c6cb';
+                inquiryAlert.innerHTML = '⚠ Network connection error. Please try again.';
+            } finally {
+                inquirySubmitBtn.disabled = false;
+                inquirySubmitBtn.innerHTML = originalBtnText;
+            }
+        });
+    }
+
+    // 2. Asynchronous Tour Appointment Booking
+    const tourForm = document.getElementById('propertyTourForm');
+    const tourAlert = document.getElementById('tourAlert');
+    const tourSubmitBtn = document.getElementById('tourSubmitBtn');
+
+    if (tourForm) {
+        tourForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            tourSubmitBtn.disabled = true;
+            const originalBtnText = tourSubmitBtn.innerHTML;
+            tourSubmitBtn.innerHTML = '<span>⏳ Scheduling Tour...</span>';
+            tourAlert.style.display = 'none';
+
+            try {
+                const formData = new FormData(tourForm);
+                const res = await fetch('../api/tours.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    tourAlert.style.display = 'block';
+                    tourAlert.style.background = '#d4edda';
+                    tourAlert.style.color = '#155724';
+                    tourAlert.style.border = '1px solid #c3e6cb';
+                    tourAlert.innerHTML = '✓ ' + (data.message || 'Tour request submitted successfully!');
+                    tourForm.reset();
+                    selectTourType('in_person');
+                } else {
+                    tourAlert.style.display = 'block';
+                    tourAlert.style.background = '#f8d7da';
+                    tourAlert.style.color = '#721c24';
+                    tourAlert.style.border = '1px solid #f5c6cb';
+                    tourAlert.innerHTML = '⚠ ' + (data.error || 'Failed to schedule tour. Please try again.');
+                }
+            } catch (err) {
+                tourAlert.style.display = 'block';
+                tourAlert.style.background = '#f8d7da';
+                tourAlert.style.color = '#721c24';
+                tourAlert.style.border = '1px solid #f5c6cb';
+                tourAlert.innerHTML = '⚠ Network connection error. Please try again.';
+            } finally {
+                tourSubmitBtn.disabled = false;
+                tourSubmitBtn.innerHTML = originalBtnText;
+            }
         });
     }
 

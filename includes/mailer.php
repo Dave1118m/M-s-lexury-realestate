@@ -23,6 +23,15 @@ function send_email($to, $subject, $body) {
         return false;
     }
 
+    // Quick non-blocking socket check to prevent 30s hang if outbound SMTP port is blocked by firewall/ISP
+    $port = defined('SMTP_PORT') ? (int)SMTP_PORT : 587;
+    $fp = @fsockopen(SMTP_HOST, $port, $errno, $errstr, 2);
+    if (!$fp) {
+        error_log("SMTP server unreachable (" . SMTP_HOST . ":{$port}): {$errstr}. Bypassing email send.");
+        return false;
+    }
+    fclose($fp);
+
     $mail = new PHPMailer(true);
 
     try {
@@ -32,6 +41,8 @@ function send_email($to, $subject, $body) {
         $mail->SMTPAuth   = true;
         $mail->Username   = SMTP_USER;
         $mail->Password   = SMTP_PASS;
+        $mail->Timeout    = 3; // Fast 3-second connect timeout
+        $mail->getSMTPInstance()->Timelimit = 3; // Fast 3-second stream read timeout
         $port = defined('SMTP_PORT') ? (int)SMTP_PORT : 587;
         $mail->Port = $port;
         if ($port === 465) {
@@ -39,6 +50,13 @@ function send_email($to, $subject, $body) {
         } else {
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         }
+        $mail->SMTPOptions = [
+            'ssl' => [
+                'verify_peer' => false,
+                'verify_peer_name' => false,
+                'allow_self_signed' => true
+            ]
+        ];
 
         // Recipients
         $mail->setFrom(SMTP_USER, SITE_NAME);

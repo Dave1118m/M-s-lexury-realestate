@@ -40,7 +40,10 @@ if ($is_agent) {
         <aside class="admin-sidebar">
             <h3><?php echo $is_agent ? 'Agent Portal' : 'Hawassa Admin'; ?></h3>
             <a href="dashboard.php">📊 Dashboard</a>
-            <a href="properties.php">🏠 Properties</a>
+            <a href="properties.php" style="color: var(--color-gold);">🏠 Properties</a>
+            <a href="inquiries.php">📋 Leads & Inquiries</a>
+            <a href="tours.php">📅 Tour Schedules</a>
+            <a href="reservations.php">💳 Reservations</a>
             <?php if (!$is_agent): ?>
                 <a href="agents.php">👥 Agents</a>
             <?php endif; ?>
