@@ -122,8 +122,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 const startIdx = total === 0 ? 0 : data.pagination.offset + 1;
                 const endIdx = Math.min(total, data.pagination.offset + data.properties.length);
                 if (resultCount) {
-                    resultCount.textContent = total > 0 
-                        ? `Showing ${startIdx}-${endIdx} of ${total} Luxury Properties` 
+                    resultCount.textContent = total > 0
+                        ? `Showing ${startIdx}-${endIdx} of ${total} Luxury Properties`
                         : '0 Luxury Properties Found';
                 }
                 if (resultSubtext) {

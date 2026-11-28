@@ -121,6 +121,26 @@ define('ADMIN_NAME', env('ADMIN_NAME', 'Mihrete'));
 define('ADMIN_EMAIL', env('ADMIN_EMAIL', 'mihrete90@gmail.com'));
 define('ADMIN_PHONE', env('ADMIN_PHONE', '+251 975882554'));
 
+// Chapa Payment Gateway Configuration
+define('CHAPA_PUBLIC_KEY', env('CHAPA_PUBLIC_KEY', ''));
+define('CHAPA_SECRET_KEY', env('CHAPA_SECRET_KEY', ''));
+define('CHAPA_WEBHOOK_SECRET', env('CHAPA_WEBHOOK_SECRET', ''));
+define('CHAPA_API_URL', rtrim(env('CHAPA_API_URL', 'https://api.chapa.co/v1'), '/'));
+
+// Official Bank Escrow Accounts (Ethiopia)
+define('ESCROW_BANK_NAME', env('ESCROW_BANK_NAME', 'Commercial Bank of Ethiopia (CBE)'));
+define('ESCROW_ACCOUNT_NUMBER', env('ESCROW_ACCOUNT_NUMBER', '1000123456789'));
+define('ESCROW_ACCOUNT_NAME', env('ESCROW_ACCOUNT_NAME', 'Hawassa Luxury Real Estate PLC'));
+define('ESCROW_SWIFT_CODE', env('ESCROW_SWIFT_CODE', 'CBETETAA'));
+define('ESCROW_AWASH_ACCOUNT', env('ESCROW_AWASH_ACCOUNT', '01320876543210'));
+define('ESCROW_DASHEN_ACCOUNT', env('ESCROW_DASHEN_ACCOUNT', '5098765432100'));
+define('ESCROW_TELEBIRR_MERCHANT', env('ESCROW_TELEBIRR_MERCHANT', '975882554'));
+
+// Financial & Reservation Rates
+define('RESERVATION_HOLD_PERCENT', 0.02); // 2% Hold Deposit
+define('RESERVATION_ADMIN_FEE', 7500.00); // 7,500 ETB Flat processing / escrow admin fee
+define('RESERVATION_EXPIRY_HOURS', 48); // 48 Hours verification window
+
 // ----------------------------------------------------
 // 4. Hardened Session Initialization
 // ----------------------------------------------------

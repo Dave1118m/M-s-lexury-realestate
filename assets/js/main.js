@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const themeToggle = document.getElementById('theme-toggle');
     const lightIcon = themeToggle ? themeToggle.querySelector('.light-icon') : null;
     const darkIcon = themeToggle ? themeToggle.querySelector('.dark-icon') : null;
-    
+
     function updateThemeIcons(theme) {
         if (!lightIcon || !darkIcon) return;
         if (theme === 'dark') {
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
         themeToggle.addEventListener('click', function () {
             const currentTheme = document.documentElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            
+
             document.documentElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
             updateThemeIcons(newTheme);
@@ -167,10 +167,10 @@ document.addEventListener('DOMContentLoaded', function () {
         function nextSlide() {
             // Remove active class from the current slide
             heroSlides[currentSlideIndex].classList.remove('active');
-            
+
             // Move to the next slide index
             currentSlideIndex = (currentSlideIndex + 1) % heroSlides.length;
-            
+
             // Add active class to the new slide
             heroSlides[currentSlideIndex].classList.add('active');
         }

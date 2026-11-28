@@ -290,11 +290,66 @@ function validate_reservation_date($reservation_date) {
 }
 
 /**
+ * Auto-expire reservations whose holding window has passed (e.g. 48 hours)
+ * @return int Number of reservations expired
+ */
+function expire_stale_reservations() {
+    static $already_run = false;
+    if ($already_run) return 0;
+    $already_run = true;
+
+    try {
+        $db = db();
+        $stmt = $db->query("
+            SELECT id, property_id FROM reservations 
+            WHERE status IN ('active', 'pending_verification') 
+              AND expires_at IS NOT NULL 
+              AND expires_at < NOW()
+        ");
+        $expired = $stmt->fetchAll();
+        if (empty($expired)) return 0;
+
+        $count = 0;
+        foreach ($expired as $row) {
+            $db->beginTransaction();
+            $updRes = $db->prepare("
+                UPDATE reservations 
+                SET status = 'cancelled', 
+                    admin_notes = CONCAT(IFNULL(admin_notes, ''), '\n[System: Auto-expired 48h reservation window on ', NOW(), ']')
+                WHERE id = ? AND status IN ('active', 'pending_verification')
+            ");
+            $updRes->execute([$row['id']]);
+
+            // Check if there are any other active/pending reservations on this property
+            $checkOther = $db->prepare("
+                SELECT COUNT(*) FROM reservations 
+                WHERE property_id = ? AND status IN ('active', 'pending_verification')
+            ");
+            $checkOther->execute([$row['property_id']]);
+            if ((int)$checkOther->fetchColumn() === 0) {
+                $db->prepare("UPDATE properties SET status = 'active' WHERE id = ? AND status = 'pending'")
+                   ->execute([$row['property_id']]);
+            }
+            $db->commit();
+            $count++;
+        }
+        return $count;
+    } catch (Exception $e) {
+        if (isset($db) && $db->inTransaction()) {
+            $db->rollBack();
+        }
+        return 0;
+    }
+}
+
+/**
  * Check if property is available for reservation/purchase
  * @param int $property_id Property ID
  * @return array ['available' => bool, 'status' => string, 'message' => string]
  */
 function is_property_available($property_id) {
+    expire_stale_reservations();
+
     $stmt = db()->prepare("SELECT status FROM properties WHERE id = ?");
     $stmt->execute([$property_id]);
     $property = $stmt->fetch();
@@ -332,10 +387,10 @@ function is_property_available($property_id) {
         ];
     }
     
-    // Check for active reservation in reservations table
+    // Check for active or pending_verification reservation in reservations table
     $stmt = db()->prepare("
         SELECT id FROM reservations 
-        WHERE property_id = ? AND status = 'active'
+        WHERE property_id = ? AND status IN ('active', 'pending_verification')
     ");
     $stmt->execute([$property_id]);
     
@@ -361,9 +416,10 @@ function is_property_available($property_id) {
  * @return bool
  */
 function user_has_active_reservation($user_id, $property_id) {
+    expire_stale_reservations();
     $stmt = db()->prepare("
         SELECT id FROM reservations 
-        WHERE user_id = ? AND property_id = ? AND status = 'active'
+        WHERE user_id = ? AND property_id = ? AND status IN ('active', 'pending_verification')
     ");
     $stmt->execute([$user_id, $property_id]);
     return $stmt->fetch() !== false;

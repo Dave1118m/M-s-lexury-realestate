@@ -33,6 +33,7 @@ function send_email($to, $subject, $body) {
     fclose($fp);
 
     $mail = new PHPMailer(true);
+    $mail->SMTPDebug = 0; // Disable debug output to standard output
 
     try {
         // Server settings
@@ -73,5 +74,11 @@ function send_email($to, $subject, $body) {
     } catch (Exception $e) {
         error_log("Message could not be sent. Mailer Error: {$mail->ErrorInfo}");
         return false;
+    }
+}
+
+if (!function_exists('send_mail')) {
+    function send_mail($to, $subject, $body) {
+        return send_email($to, $subject, $body);
     }
 }
