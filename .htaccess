@@ -101,4 +101,4 @@ RewriteRule ^(.*)$ $1.php [L]
 DirectoryIndex index.php
 
 # Custom 404 Error page
-ErrorDocument 404 /realstate/404.php
+ErrorDocument 404 /404.php

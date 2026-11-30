@@ -95,7 +95,20 @@ if (APP_DEBUG) {
 // ----------------------------------------------------
 // 3. Application Constants
 // ----------------------------------------------------
-define('SITE_URL', rtrim(env('SITE_URL', 'http://localhost/realstate'), '/'));
+$auto_protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https://' : 'http://';
+$auto_host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$auto_url = $auto_protocol . $auto_host;
+$script_dir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
+if ($script_dir !== '/' && $script_dir !== '\\' && !empty($script_dir)) {
+    $base_dir = preg_replace('#/(pages|admin|api|setup|scripts)$#', '', str_replace('\\', '/', $script_dir));
+    $auto_url .= ($base_dir === '/' || empty($base_dir)) ? '' : $base_dir;
+}
+$configured_site_url = env('SITE_URL');
+if (empty($configured_site_url) || ($configured_site_url === 'http://localhost/realstate' && $auto_host !== 'localhost' && $auto_host !== '127.0.0.1')) {
+    define('SITE_URL', rtrim($auto_url, '/'));
+} else {
+    define('SITE_URL', rtrim($configured_site_url, '/'));
+}
 define('SITE_NAME', env('SITE_NAME', 'Hawassa Real Estate'));
 
 // Database Constants
