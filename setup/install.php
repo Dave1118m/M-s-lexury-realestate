@@ -53,11 +53,11 @@ try {
     // -----------------------------------------------------------------
     // Admin user (password: admin123)
     $pdo->prepare("INSERT IGNORE INTO `users` (`name`,`email`,`password`,`role`) VALUES (?,?,?,?)")
-        ->execute(['Admin Hawassa', 'admin@bhsusa.com', password_hash('admin123', PASSWORD_DEFAULT), 'admin']);
+        ->execute(['Admin Hawassa', 'admin@demo.local', password_hash('admin123', PASSWORD_DEFAULT), 'admin']);
 
     // Demo agent
     $pdo->prepare("INSERT IGNORE INTO `users` (`name`,`email`,`password`,`role`,`phone`) VALUES (?,?,?,?,?)")
-        ->execute(['Sarah Johnson', 'sarah@bhsusa.com', password_hash('agent123', PASSWORD_DEFAULT), 'user', '0975882554']);
+        ->execute(['Agent Demo', 'agent@demo.local', password_hash('agent123', PASSWORD_DEFAULT), 'agent', NULL]);
 
     // Categories
     $cats = [
@@ -106,8 +106,8 @@ try {
     $settings = [
         ['site_name', 'Hawassa Real Estate'],
         ['site_description', 'Luxury Real Estate in NYC, Hawassa, Hudson Valley, Bishoftu, New Jersey, Langano and Bahir Dar'],
-        ['contact_email', 'info@bhsusa.com'],
-        ['contact_phone', '0975882554'],
+        ['contact_email', ''],
+        ['contact_phone', ''],
         ['footer_text', '© 2026 Hawassa Real Estate. All rights reserved.'],
     ];
     $stmt = $pdo->prepare("INSERT IGNORE INTO `site_settings` (`setting_key`,`setting_value`) VALUES (?,?)");

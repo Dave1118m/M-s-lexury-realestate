@@ -58,7 +58,7 @@ $escrow_name = defined('ESCROW_ACCOUNT_NAME') ? ESCROW_ACCOUNT_NAME : 'Hawassa L
 $escrow_swift = defined('ESCROW_SWIFT_CODE') ? ESCROW_SWIFT_CODE : 'CBETETAA';
 $awash_acc = defined('ESCROW_AWASH_ACCOUNT') ? ESCROW_AWASH_ACCOUNT : '01320876543210';
 $dashen_acc = defined('ESCROW_DASHEN_ACCOUNT') ? ESCROW_DASHEN_ACCOUNT : '5098765432100';
-$telebirr_merchant = defined('ESCROW_TELEBIRR_MERCHANT') ? ESCROW_TELEBIRR_MERCHANT : '975882554';
+$telebirr_merchant = defined('ESCROW_TELEBIRR_MERCHANT') ? ESCROW_TELEBIRR_MERCHANT : '1000123456';
 ?>
 
 <style>
@@ -658,7 +658,7 @@ $telebirr_merchant = defined('ESCROW_TELEBIRR_MERCHANT') ? ESCROW_TELEBIRR_MERCH
                     </div>
                     <div class="form-group">
                         <label for="teleMobile">Your Telebirr Account Mobile Number</label>
-                        <input type="tel" id="teleMobile" placeholder="e.g. 0912345678">
+                        <input type="tel" id="teleMobile" placeholder="Enter mobile number">
                     </div>
                 </div>
 

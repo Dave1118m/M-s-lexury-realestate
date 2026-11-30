@@ -68,7 +68,7 @@ try {
     // Retrieve user details
     $stmt_u = $db->prepare("SELECT name, email, phone FROM users WHERE id = ?");
     $stmt_u->execute([$user_id]);
-    $user = $stmt_u->fetch() ?: ['name' => 'Valued Client', 'email' => $_SESSION['user_email'] ?? 'client@hawassarealestate.com'];
+    $user = $stmt_u->fetch() ?: ['name' => 'Valued Client', 'email' => $_SESSION['user_email'] ?? 'client@demo.local'];
 
     // Server-side financial calculations
     $price = (float)$property['price'];
@@ -115,7 +115,7 @@ try {
         'email' => $user['email'],
         'first_name' => $first_name,
         'last_name' => $last_name,
-        'phone_number' => !empty($user['phone']) ? $user['phone'] : '0911223344',
+        'phone_number' => !empty($user['phone']) ? $user['phone'] : '0900000000',
         'tx_ref' => $tx_ref,
         'callback_url' => SITE_URL . '/api/webhook_chapa.php',
         'return_url' => SITE_URL . '/pages/receipt.php?tx_ref=' . urlencode($tx_ref),

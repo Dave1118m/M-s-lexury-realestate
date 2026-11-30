@@ -13,9 +13,8 @@
                         Lake View Boulevard, Millennium Plaza Tower, 5th Floor<br>
                         Hawassa, Sidama National Regional State, Ethiopia<br>
                         <span style="display: inline-block; margin-top: 0.4rem;">
-                            <i class="icon-phone"></i> +251 46 220 8900 &bull; +251 97 588 2554
-                        </span><br>
-                        <span><i class="icon-mail"></i> info@hawassarealestate.com</span>
+                            <i class="icon-clock"></i> Mon &ndash; Sat: 8:30 AM &ndash; 6:30 PM (EAT)
+                        </span>
                     </div>
                 </div>
                 <div class="footer-col">

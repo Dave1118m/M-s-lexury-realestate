@@ -107,7 +107,7 @@ require_once '../includes/header.php';
                 <h2 style="font-family: 'Playfair Display', serif; font-size: 2.5rem; margin-bottom: 1.5rem; color: var(--color-black);">The Escrow & Title Guarantee</h2>
                 <div class="gold-line" style="margin-bottom: 2rem;"></div>
                 <p style="font-size: 1.05rem; line-height: 1.8; color: var(--color-gray-700); margin-bottom: 1.5rem;">
-                    Under the leadership of Managing Broker <strong>Mihrete G.</strong>, our firm operates on a foundational philosophy: complete transparency and fiduciary protection for local and diaspora buyers.
+                    Under the leadership of our Senior Managing Broker and Board of Directors, our firm operates on a foundational philosophy: complete transparency and fiduciary protection for local and diaspora buyers.
                 </p>
                 <div style="background: #fff; padding: 1.5rem; border-radius: 8px; border-left: 4px solid var(--color-gold); margin-bottom: 1.5rem; box-shadow: var(--shadow-sm);">
                     <strong style="color: var(--color-black); font-size: 1.05rem; display: block; margin-bottom: 0.5rem;">Our 4-Pillar Buyer Guarantee:</strong>

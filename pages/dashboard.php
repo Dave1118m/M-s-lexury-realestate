@@ -297,7 +297,7 @@ $avatar_src = !empty($current_user['avatar']) ? SITE_URL . '/' . ltrim($current_
                                 </div>
                                 <div>
                                     <label style="display: block; font-weight: 500; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 0.5rem; color: var(--color-gray-600);">Phone Number</label>
-                                    <input type="tel" name="phone" placeholder="+251 911 234 567" value="<?php echo htmlspecialchars($current_user['phone'] ?? ''); ?>" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-gray-300); border-radius: 6px; font-size: 0.95rem;">
+                                    <input type="tel" name="phone" placeholder="Phone number" value="<?php echo htmlspecialchars($current_user['phone'] ?? ''); ?>" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid var(--color-gray-300); border-radius: 6px; font-size: 0.95rem;">
                                 </div>
                             </div>
 

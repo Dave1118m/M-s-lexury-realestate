@@ -315,7 +315,7 @@ Use the installer only once per installation.
 * **Admin portal broken** — ensure `admin/index.php` correctly redirects to `admin/dashboard.php`
 
 ### Default admin account
-* Email: `admin@bhsusa.com`
+* Email: `admin@demo.com`
 * Password: `admin123`
 
 ---

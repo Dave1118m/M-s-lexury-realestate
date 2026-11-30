@@ -40,8 +40,8 @@ $categories = get_categories();
     <!-- Top Bar -->
     <div class="top-bar">
         <div class="container">
-            <span><i class="icon-phone"></i> +251 975882554</span>
-            <span><i class="icon-mail"></i> mihrete90@gmail.com</span>
+            <span><i class="icon-location"></i> Executive Agent Portal</span>
+            <span><i class="icon-clock"></i> Mon – Sat: 8:30 AM – 6:30 PM</span>
             <?php if (is_logged_in()): ?>
                 <span class="user-greeting">Welcome, <?php echo htmlspecialchars($_SESSION['user_name'] ?? 'Agent', ENT_QUOTES, 'UTF-8'); ?> | <a href="<?php echo SITE_URL; ?>/pages/logout.php">Logout</a></span>
             <?php else: ?>

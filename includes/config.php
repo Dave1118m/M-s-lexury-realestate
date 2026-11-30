@@ -117,9 +117,9 @@ define('GOOGLE_CLIENT_SECRET', env('GOOGLE_CLIENT_SECRET', ''));
 define('GOOGLE_REDIRECT_URI', env('GOOGLE_REDIRECT_URI', SITE_URL . '/pages/oauth_callback.php'));
 
 // Admin contact info
-define('ADMIN_NAME', env('ADMIN_NAME', 'Mihrete'));
-define('ADMIN_EMAIL', env('ADMIN_EMAIL', 'mihrete90@gmail.com'));
-define('ADMIN_PHONE', env('ADMIN_PHONE', '+251 975882554'));
+define('ADMIN_NAME', env('ADMIN_NAME', 'Hawassa Real Estate'));
+define('ADMIN_EMAIL', env('ADMIN_EMAIL', ''));
+define('ADMIN_PHONE', env('ADMIN_PHONE', ''));
 
 // Chapa Payment Gateway Configuration
 define('CHAPA_PUBLIC_KEY', env('CHAPA_PUBLIC_KEY', ''));
@@ -134,7 +134,7 @@ define('ESCROW_ACCOUNT_NAME', env('ESCROW_ACCOUNT_NAME', 'Hawassa Luxury Real Es
 define('ESCROW_SWIFT_CODE', env('ESCROW_SWIFT_CODE', 'CBETETAA'));
 define('ESCROW_AWASH_ACCOUNT', env('ESCROW_AWASH_ACCOUNT', '01320876543210'));
 define('ESCROW_DASHEN_ACCOUNT', env('ESCROW_DASHEN_ACCOUNT', '5098765432100'));
-define('ESCROW_TELEBIRR_MERCHANT', env('ESCROW_TELEBIRR_MERCHANT', '975882554'));
+define('ESCROW_TELEBIRR_MERCHANT', env('ESCROW_TELEBIRR_MERCHANT', '1000123456'));
 
 // Financial & Reservation Rates
 define('RESERVATION_HOLD_PERCENT', 0.02); // 2% Hold Deposit

@@ -48,9 +48,9 @@ ETB_USD_RATE=125.0
 # SMTP Mail Server (PHPMailer)
 SMTP_HOST=mail.hawassarealestate.com
 SMTP_PORT=587
-SMTP_USER=notifications@hawassarealestate.com
+SMTP_USER=notifications@yourdomain.com
 SMTP_PASS=YourStrongSMTPPassword
-SMTP_FROM_EMAIL=notifications@hawassarealestate.com
+SMTP_FROM_EMAIL=notifications@yourdomain.com
 SMTP_FROM_NAME="Hawassa Luxury Real Estate"
 
 # Chapa Payment Gateway
@@ -65,8 +65,8 @@ GOOGLE_CLIENT_SECRET=your_google_client_secret
 GOOGLE_REDIRECT_URI=https://hawassarealestate.com/pages/oauth_callback.php
 
 # Corporate Office & Escrow Contact Details
-ADMIN_EMAIL=info@hawassarealestate.com
-ADMIN_PHONE="+251 46 220 8900"
+ADMIN_EMAIL=admin@yourdomain.com
+ADMIN_PHONE="+251 900000000"
 ```
 
 > [!CAUTION]

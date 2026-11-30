@@ -23,9 +23,9 @@ $agents = get_agents(12);
                          style="object-fit: cover;"
                          onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                     <h3><?php echo htmlspecialchars($agent['name']); ?></h3>
-                    <p class="agent-title">Licensed Real Estate Agent</p>
-                    <p class="agent-contact">📧 <?php echo htmlspecialchars($agent['email']); ?></p>
-                    <p class="agent-contact">📞 <?php echo htmlspecialchars($agent['phone'] ?: '+251 911 234 567'); ?></p>
+                    <p class="agent-title">Licensed Real Estate Specialist</p>
+                    <p class="agent-contact" style="color: var(--color-gold); font-size: 0.85rem; margin-top: 0.25rem;">Verified Luxury Broker</p>
+                    <p class="agent-contact" style="color: var(--color-gray-600); font-size: 0.82rem;">Inquiries via Platform Concierge</p>
                     <?php if (!empty($agent['bio'])): ?>
                         <p class="agent-bio" style="color: var(--color-gray-600); font-size: 0.88rem; margin-top: 0.75rem; line-height: 1.5; font-style: italic;">
                             "<?php echo htmlspecialchars(mb_strimwidth($agent['bio'], 0, 160, '...')); ?>"

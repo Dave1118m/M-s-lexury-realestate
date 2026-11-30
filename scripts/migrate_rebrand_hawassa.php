@@ -14,8 +14,8 @@ $db = db();
 $settings_updates = [
     'site_name' => 'Hawassa Real Estate',
     'site_description' => 'Luxury Real Estate in Hawassa, Addis Ababa, Bahir Dar, Dire Dawa, and across Ethiopia',
-    'contact_email' => 'info@hawassarealestate.et',
-    'contact_phone' => '+251 91 234 5678',
+    'contact_email' => '',
+    'contact_phone' => '',
     'footer_text' => '© 2026 Hawassa Real Estate. All rights reserved.',
 ];
 
@@ -35,11 +35,11 @@ echo "✅ Admin user renamed.\n";
 // 3. Update Agent Names & Phones to Ethiopian
 // =============================
 $ethiopian_agents = [
-    ['Jane Doe' => ['Tigist Bekele', '+251 91 123 4501', 'tigist@hawassarealestate.et']],
-    ['John Smith' => ['Abebe Tadesse', '+251 91 123 4502', 'abebe@hawassarealestate.et']],
-    ['Sarah Johnson' => ['Meron Alemu', '+251 91 123 4503', 'meron@hawassarealestate.et']],
-    ['Michael Brown' => ['Dawit Haile', '+251 91 123 4504', 'dawit@hawassarealestate.et']],
-    ['Emily Davis' => ['Hanna Gebre', '+251 91 123 4505', 'hanna@hawassarealestate.et']],
+    ['Jane Doe' => ['Tigist Bekele', NULL, 'tigist@demo.local']],
+    ['John Smith' => ['Abebe Tadesse', NULL, 'abebe@demo.local']],
+    ['Sarah Johnson' => ['Meron Alemu', NULL, 'meron@demo.local']],
+    ['Michael Brown' => ['Dawit Haile', NULL, 'dawit@demo.local']],
+    ['Emily Davis' => ['Hanna Gebre', NULL, 'hanna@demo.local']],
 ];
 
 $update_agent = $db->prepare("UPDATE users SET name = ?, phone = ?, email = ? WHERE name = ?");

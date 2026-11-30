@@ -371,8 +371,8 @@ $res_code = 'HW-RES-' . str_pad($reservation['id'], 6, '0', STR_PAD_LEFT);
         <div class="doc-header">
             <div class="doc-brand">
                 <h2>HAWASSA LUXURY REAL ESTATE</h2>
-                <p>Commercial Bank Escrow &bull; Lake View Boulevard, Hawassa, Ethiopia</p>
-                <p>Tel: +251 975 882 554 &bull; Email: legal@hawassarealestate.com</p>
+                <p>Commercial Bank of Ethiopia (CBE) Official Escrow Registry</p>
+                <p>Lake View Boulevard, Millennium Plaza Tower, Hawassa, Ethiopia</p>
             </div>
             <div class="doc-meta">
                 <span style="font-size:0.75rem; text-transform:uppercase; color:var(--color-gray-500); display:block;">Official Escrow Voucher</span>
@@ -483,7 +483,7 @@ $res_code = 'HW-RES-' . str_pad($reservation['id'], 6, '0', STR_PAD_LEFT);
         <div class="signature-row">
             <div class="signature-box">
                 <div class="sig-line">
-                    <span style="font-family:'Playfair Display', serif; font-style:italic; color:var(--color-gold); font-size:1.1rem;">Mihrete G.</span>
+                    <span style="font-family:'Playfair Display', serif; font-style:italic; color:var(--color-gold); font-size:1.1rem;">Authorized Signatory</span>
                 </div>
                 <strong style="font-size:0.85rem; display:block;">Hawassa Luxury Real Estate PLC</strong>
                 <small style="color:var(--color-gray-500);">Authorized Escrow Officer</small>

@@ -88,7 +88,7 @@ require_once '../includes/header.php';
         </p>
 
         <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--color-gray-200); font-size: 0.9rem; color: var(--color-gray-500);">
-            <strong>Data Protection Desk:</strong> Hawassa Luxury Real Estate PLC &bull; Lake View Boulevard, Millennium Plaza Tower, 5th Floor, Hawassa, Ethiopia &bull; Email: privacy@hawassarealestate.com
+            <strong>Data Protection Desk:</strong> Hawassa Luxury Real Estate PLC &bull; Lake View Boulevard, Millennium Plaza Tower, 5th Floor, Hawassa, Ethiopia
         </div>
     </div>
 </section>

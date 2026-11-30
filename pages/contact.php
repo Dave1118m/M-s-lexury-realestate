@@ -52,23 +52,11 @@ require_once '../includes/header.php';
                     </div>
 
                     <div style="display: flex; gap: 1rem; margin-bottom: 1.25rem;">
-                        <span style="font-size: 1.5rem;">📞</span>
+                        <span style="font-size: 1.5rem;">🏛️</span>
                         <div>
-                            <strong style="color: var(--color-black); display: block; margin-bottom: 0.25rem;">Direct Telephone & WhatsApp</strong>
+                            <strong style="color: var(--color-black); display: block; margin-bottom: 0.25rem;">Client Advisory &amp; Inquiries</strong>
                             <p style="color: var(--color-gray-600); margin: 0; font-size: 0.95rem; line-height: 1.6;">
-                                Office: +251 46 220 8900<br>
-                                Managing Broker: +251 97 588 2554
-                            </p>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 1rem;">
-                        <span style="font-size: 1.5rem;">✉️</span>
-                        <div>
-                            <strong style="color: var(--color-black); display: block; margin-bottom: 0.25rem;">Official Correspondence</strong>
-                            <p style="color: var(--color-gray-600); margin: 0; font-size: 0.95rem; line-height: 1.6;">
-                                Inquiries: info@hawassarealestate.com<br>
-                                Legal & Escrow: legal@hawassarealestate.com
+                                Direct inquiries accepted via our official encrypted web concierge form below or private in-person appointments at our headquarters.
                             </p>
                         </div>
                     </div>
@@ -120,7 +108,7 @@ require_once '../includes/header.php';
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
                         <div>
                             <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-gray-700); margin-bottom: 0.4rem;">Telephone / WhatsApp *</label>
-                            <input type="tel" name="phone" required placeholder="+251 9..." style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-gray-300); border-radius: 6px; font-size: 0.95rem; font-family: inherit;">
+                            <input type="tel" name="phone" required placeholder="Phone number" style="width: 100%; padding: 0.75rem; border: 1px solid var(--color-gray-300); border-radius: 6px; font-size: 0.95rem; font-family: inherit;">
                         </div>
                         <div>
                             <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--color-gray-700); margin-bottom: 0.4rem;">Preferred Contact Time</label>

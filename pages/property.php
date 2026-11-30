@@ -223,7 +223,7 @@ if (is_logged_in()) {
                     <img src="<?php echo htmlspecialchars($agent_headshot); ?>" alt="<?php echo htmlspecialchars($property['agent_name'] ?? ADMIN_NAME); ?>" style="width: 85px; height: 85px; border-radius: 50%; object-fit: cover; margin: 0 auto 1rem; border: 2px solid var(--color-gold); display: block; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
                     <h3><?php echo $property['agent_name'] ?? ADMIN_NAME; ?></h3>
                     <p style="color: var(--color-gold);">Licensed Real Estate Agent</p>
-                    <p style="margin: 1rem 0;"><?php echo $property['agent_phone'] ?? ADMIN_PHONE; ?></p>
+                    <p style="margin: 0.5rem 0 1rem; color: var(--color-gray-600); font-size: 0.85rem;">Platform Verified Specialist</p>
 
                     <div style="margin-top: 1rem;">
                         <?php if (!is_agent()): ?>
@@ -293,7 +293,7 @@ if (is_logged_in()) {
 
                                 <div style="margin-bottom: 0.85rem;">
                                     <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Phone / WhatsApp</label>
-                                    <input type="tel" name="phone" value="<?php echo htmlspecialchars($prefill_phone); ?>" placeholder="+251 911 234 567" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                    <input type="tel" name="phone" value="<?php echo htmlspecialchars($prefill_phone); ?>" placeholder="Your phone / WhatsApp" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
                                 </div>
 
                                 <div style="margin-bottom: 0.85rem;">
@@ -373,7 +373,7 @@ if (is_logged_in()) {
 
                                 <div style="margin-bottom: 0.85rem;">
                                     <label style="display: block; font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: #555; margin-bottom: 0.35rem;">Phone / WhatsApp *</label>
-                                    <input type="tel" name="phone" required value="<?php echo htmlspecialchars($prefill_phone); ?>" placeholder="+251 911 234 567" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
+                                    <input type="tel" name="phone" required value="<?php echo htmlspecialchars($prefill_phone); ?>" placeholder="Your phone / WhatsApp" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem;">
                                 </div>
 
                                 <div style="margin-bottom: 1.25rem;">

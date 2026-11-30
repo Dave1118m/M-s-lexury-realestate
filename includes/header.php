@@ -120,8 +120,6 @@ if (isset($property) && is_array($property)) {
         'name' => $site_name,
         'image' => SITE_URL . '/assets/images/logo.svg',
         'url' => SITE_URL,
-        'telephone' => '+251 46 220 8900',
-        'email' => 'info@hawassarealestate.com',
         'priceRange' => 'ETB 18,000,000 - 95,000,000',
         'address' => [
             '@type' => 'PostalAddress',
@@ -183,8 +181,8 @@ if (isset($property) && is_array($property)) {
     <div class="top-bar">
         <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
             <div style="display: flex; gap: 1.5rem; align-items: center;">
-                <span><i class="icon-phone"></i> +251 975882554</span>
-                <span><i class="icon-mail"></i> info@hawassarealestate.com</span>
+                <span><i class="icon-location"></i> Lake View Boulevard, Hawassa</span>
+                <span><i class="icon-clock"></i> Mon – Sat: 8:30 AM – 6:30 PM</span>
             </div>
             <div style="display: flex; gap: 1.25rem; align-items: center;">
                 <?php $curr = get_current_currency(); ?>
