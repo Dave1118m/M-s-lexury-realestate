@@ -154,9 +154,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // 1. Initialize Map centered on Hawassa HQ
     if (typeof L !== 'undefined' && document.getElementById('contactMap')) {
         const map = L.map('contactMap', { scrollWheelZoom: false }).setView([7.0542, 38.4820], 14);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors'
+            attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>'
         }).addTo(map);
 
         const marker = L.marker([7.0542, 38.4820]).addTo(map);

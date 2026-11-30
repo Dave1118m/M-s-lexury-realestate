@@ -52,10 +52,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         window.splitMapInstance = mapInstance;
 
-        // Premium CartoDB Voyager tiles (clean, architectural, luxury)
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; OpenStreetMap',
-            subdomains: 'abcd',
+        // Premium Esri World Street Map tiles (clean, reliable, no API key required)
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; <a href="https://www.esri.com/">Esri</a>',
             maxZoom: 19
         }).addTo(mapInstance);
 
