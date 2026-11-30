@@ -44,18 +44,32 @@ if (is_logged_in()) {
         if (empty($images)) {
             $images[] = [
                 'id' => 0,
-                'image_path' => $property['image_main'] ?: '../assets/images/placeholder.jpg',
+                'image_path' => $property['image_main'] ?: 'assets/images/placeholder.jpg',
                 'caption' => $property['title']
             ];
         }
         $total_images = count($images);
+
+        function get_gallery_img_url($img_item, $property_id) {
+            $path = $img_item['image_path'] ?? '';
+            if (empty($path)) {
+                return SITE_URL . '/assets/images/placeholder.jpg';
+            }
+            if (!empty($img_item['id']) && $img_item['id'] > 0) {
+                return SITE_URL . '/api/image.php?id=' . (int)$property_id . '&image_id=' . (int)$img_item['id'] . '&size=large';
+            }
+            if (str_starts_with($path, 'http')) {
+                return SITE_URL . '/api/image.php?id=' . (int)$property_id . '&size=large';
+            }
+            return SITE_URL . '/' . ltrim($path, '/');
+        }
         ?>
 
         <div class="luxury-gallery-container" style="position: relative; margin-bottom: 2.5rem;">
             <?php if ($total_images === 1): ?>
                 <div class="gallery-single-showcase" onclick="openLightbox(0)" style="cursor: pointer; position: relative; border-radius: 12px; overflow: hidden; max-height: 550px; box-shadow: var(--shadow-md);">
-                    <?php $u0 = str_starts_with($images[0]['image_path'], 'http') ? $images[0]['image_path'] : SITE_URL . '/' . ltrim($images[0]['image_path'], '/'); ?>
-                    <img src="<?php echo htmlspecialchars($u0); ?>" alt="<?php echo htmlspecialchars($images[0]['caption'] ?? $property['title']); ?>" style="width: 100%; height: 550px; object-fit: cover; transition: transform 0.4s ease;">
+                    <?php $u0 = get_gallery_img_url($images[0], $property['id']); ?>
+                    <img src="<?php echo htmlspecialchars($u0); ?>" alt="<?php echo htmlspecialchars($images[0]['caption'] ?? $property['title']); ?>" style="width: 100%; height: 550px; object-fit: cover; transition: transform 0.4s ease;" onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                     <div style="position: absolute; bottom: 1.25rem; right: 1.25rem; background: rgba(13,13,13,0.85); backdrop-filter: blur(8px); color: #fff; padding: 0.5rem 1rem; border-radius: 50px; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--color-gold);">
                         <span>🔍 Full View</span>
                     </div>
@@ -64,15 +78,15 @@ if (is_logged_in()) {
                 <div class="property-gallery" style="position: relative; cursor: pointer;">
                     <!-- Main Featured Photo (Left) -->
                     <div class="gallery-main" onclick="openLightbox(0)">
-                        <?php $u0 = str_starts_with($images[0]['image_path'], 'http') ? $images[0]['image_path'] : SITE_URL . '/' . ltrim($images[0]['image_path'], '/'); ?>
-                        <img src="<?php echo htmlspecialchars($u0); ?>" alt="<?php echo htmlspecialchars($images[0]['caption'] ?? $property['title']); ?>" style="transition: transform 0.4s ease;">
+                        <?php $u0 = get_gallery_img_url($images[0], $property['id']); ?>
+                        <img src="<?php echo htmlspecialchars($u0); ?>" alt="<?php echo htmlspecialchars($images[0]['caption'] ?? $property['title']); ?>" style="transition: transform 0.4s ease;" onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                     </div>
                     <!-- Secondary Photos (Right Grid) -->
                     <?php for ($idx = 1; $idx < min(5, $total_images); $idx++): 
-                        $u = str_starts_with($images[$idx]['image_path'], 'http') ? $images[$idx]['image_path'] : SITE_URL . '/' . ltrim($images[$idx]['image_path'], '/');
+                        $u = get_gallery_img_url($images[$idx], $property['id']);
                     ?>
                         <div style="position: relative; overflow: hidden;" onclick="openLightbox(<?php echo $idx; ?>)">
-                            <img src="<?php echo htmlspecialchars($u); ?>" alt="<?php echo htmlspecialchars($images[$idx]['caption'] ?? "Photo " . ($idx + 1)); ?>" style="transition: transform 0.4s ease;">
+                            <img src="<?php echo htmlspecialchars($u); ?>" alt="<?php echo htmlspecialchars($images[$idx]['caption'] ?? "Photo " . ($idx + 1)); ?>" style="transition: transform 0.4s ease;" onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                             <?php if ($idx === 4 && $total_images > 5): ?>
                                 <div style="position: absolute; inset: 0; background: rgba(13, 13, 13, 0.7); backdrop-filter: blur(4px); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;">
                                     <span style="font-size: 1.8rem; font-weight: 700; font-family: 'Playfair Display', serif;">+<?php echo $total_images - 4; ?></span>
@@ -392,7 +406,10 @@ if (is_logged_in()) {
                     <div class="property-card fade-up">
                         <div class="property-card-image">
                             <a href="property.php?slug=<?php echo $other_prop['slug']; ?>">
-                                <img src="../api/image.php?id=<?php echo $other_prop['id']; ?>&size=large" alt="<?php echo $other_prop['title']; ?>" loading="lazy">
+                                <img src="<?php echo SITE_URL; ?>/api/image.php?id=<?php echo $other_prop['id']; ?>&size=large" 
+                                     alt="<?php echo htmlspecialchars($other_prop['title']); ?>" 
+                                     loading="lazy" 
+                                     onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                             </a>
                         </div>
                         <div class="property-card-body">
@@ -765,7 +782,7 @@ const galleryData = <?php
     $formatted_images = [];
     foreach ($images as $img) {
         $formatted_images[] = [
-            'src' => str_starts_with($img['image_path'], 'http') ? $img['image_path'] : SITE_URL . '/' . ltrim($img['image_path'], '/'),
+            'src' => get_gallery_img_url($img, $property['id']),
             'caption' => $img['caption'] ?? $property['title']
         ];
     }

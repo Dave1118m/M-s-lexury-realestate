@@ -74,7 +74,10 @@ $testimonials = get_testimonials();
                 <div class="property-card fade-up">
                     <div class="property-card-image">
                         <a href="pages/property.php?slug=<?php echo $property['slug']; ?>">
-                            <img src="api/image.php?id=<?php echo $property['id']; ?>&size=large" alt="<?php echo $property['title']; ?>" loading="lazy">
+                            <img src="api/image.php?id=<?php echo $property['id']; ?>&size=large" 
+                                 alt="<?php echo htmlspecialchars($property['title']); ?>" 
+                                 loading="lazy"
+                                 onerror="this.onerror=null; this.src='assets/images/placeholder.jpg';">
                         </a>
                         <span class="property-badge">Featured</span>
                     </div>
@@ -107,7 +110,10 @@ $testimonials = get_testimonials();
         <div class="category-grid">
             <?php foreach ($categories as $category): ?>
                 <a href="pages/search.php?category=<?php echo $category['slug']; ?>" class="category-card img-hover-zoom">
-                    <img src="<?php echo $category['image'] ?: get_dynamic_category_image($category['id']); ?>" alt="<?php echo $category['name']; ?>" loading="lazy">
+                    <img src="<?php echo $category['image'] ?: get_dynamic_category_image($category['id']); ?>" 
+                         alt="<?php echo htmlspecialchars($category['name']); ?>" 
+                         loading="lazy"
+                         onerror="this.onerror=null; this.src='assets/images/placeholder.jpg';">
                     <div class="category-overlay">
                         <h3><?php echo $category['name']; ?></h3>
                     </div>
@@ -136,7 +142,10 @@ $testimonials = get_testimonials();
         <div class="agent-grid">
             <?php foreach ($agents as $agent): ?>
                 <div class="agent-card fade-up">
-                    <img src="<?php echo $agent['avatar'] ?: 'assets/images/placeholder.jpg'; ?>" alt="<?php echo $agent['name']; ?>" class="agent-avatar">
+                    <img src="<?php echo $agent['avatar'] ?: 'assets/images/placeholder.jpg'; ?>" 
+                         alt="<?php echo htmlspecialchars($agent['name']); ?>" 
+                         class="agent-avatar"
+                         onerror="this.onerror=null; this.src='assets/images/placeholder.jpg';">
                     <h3><?php echo $agent['name']; ?></h3>
                     <p class="agent-title">Licensed Real Estate Agent</p>
                     <p class="agent-contact"><?php echo $agent['phone']; ?></p>
@@ -157,7 +166,10 @@ $testimonials = get_testimonials();
             <?php foreach ($blog_posts as $post): ?>
                 <article class="blog-card fade-up">
                     <a href="pages/blog.php?slug=<?php echo $post['slug']; ?>">
-                        <img src="<?php echo $post['image'] ?: 'assets/images/placeholder.jpg'; ?>" alt="<?php echo $post['title']; ?>" loading="lazy">
+                        <img src="<?php echo $post['image'] ?: 'assets/images/placeholder.jpg'; ?>" 
+                             alt="<?php echo htmlspecialchars($post['title']); ?>" 
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='assets/images/placeholder.jpg';">
                     </a>
                     <div class="blog-card-body">
                         <p class="blog-date"><?php echo date('F j, Y', strtotime($post['created_at'])); ?></p>

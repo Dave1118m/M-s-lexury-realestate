@@ -49,7 +49,10 @@ if ($slug) {
                     <span class="blog-meta" style="margin: 0;">By <?php echo $post['author_name']; ?> | <?php echo date('F j, Y', strtotime($post['created_at'])); ?></span>
                 </div>
                 <?php if ($post['image']): ?>
-                    <img src="<?php echo $post['image']; ?>" alt="<?php echo $post['title']; ?>" style="width: 100%; border-radius: 8px; margin-bottom: 2rem; box-shadow: var(--shadow-md);">
+                    <img src="<?php echo $post['image']; ?>" 
+                         alt="<?php echo htmlspecialchars($post['title']); ?>" 
+                         style="width: 100%; border-radius: 8px; margin-bottom: 2rem; box-shadow: var(--shadow-md);"
+                         onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                 <?php endif; ?>
                 <div class="blog-content" style="font-size: 1.1rem; line-height: 1.8; color: var(--color-gray-700);">
                     <?php echo $post['content']; // Output raw HTML since we seeded rich HTML ?>
@@ -129,7 +132,10 @@ if ($slug) {
                     <?php foreach ($posts as $post): ?>
                         <article class="blog-card fade-up" style="position: relative; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.06); transition: transform 0.3s ease, box-shadow 0.3s ease;">
                             <a href="?slug=<?php echo $post['slug']; ?>" style="display: block; overflow: hidden; height: 240px;">
-                                <img src="<?php echo $post['image'] ?: '../assets/images/placeholder.jpg'; ?>" alt="<?php echo $post['title']; ?>" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+                                <img src="<?php echo $post['image'] ?: SITE_URL . '/assets/images/placeholder.jpg'; ?>" 
+                                     alt="<?php echo htmlspecialchars($post['title']); ?>" 
+                                     style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;"
+                                     onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                             </a>
                             <div style="position: absolute; top: 1rem; left: 1rem; background: var(--color-gold); color: white; padding: 0.25rem 1rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2); z-index: 2;">
                                 <?php echo htmlspecialchars($post['category'] ?? 'General'); ?>

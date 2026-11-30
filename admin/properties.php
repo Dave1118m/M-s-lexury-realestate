@@ -62,18 +62,57 @@ if ($is_agent) {
             <input type="text" id="tableSearch" placeholder="Search properties..." style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--color-gray-300); border-radius: 4px;">
             <table>
                 <thead>
-                    <tr><th>ID</th><th>Title</th><th>Price</th><th>Type</th><th>Category</th><th>Status</th><th>Actions</th></tr>
+                    <tr>
+                        <th style="width: 50px;">ID</th>
+                        <th style="width: 90px;">Photo</th>
+                        <th>Title & Location</th>
+                        <th>Price</th>
+                        <th>Type</th>
+                        <th>Destination</th>
+                        <th>Status</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($properties as $p): ?>
                         <tr>
-                            <td><?php echo $p['id']; ?></td>
-                            <td><?php echo $p['title']; ?></td>
-                            <td><?php echo format_price($p['price']); ?></td>
-                            <td><?php echo $p['property_type']; ?></td>
-                            <td><?php echo $p['category_name'] ?? '—'; ?></td>
-                            <td><?php echo $p['status']; ?></td>
+                            <td><strong>#<?php echo $p['id']; ?></strong></td>
                             <td>
+                                <a href="../pages/property.php?slug=<?php echo urlencode($p['slug']); ?>" target="_blank" title="View Property on Site">
+                                    <img src="../api/image.php?id=<?php echo $p['id']; ?>&size=small" 
+                                         alt="<?php echo htmlspecialchars($p['title']); ?>" 
+                                         style="width: 75px; height: 52px; object-fit: cover; border-radius: 6px; border: 1px solid var(--color-gray-200); display: block;"
+                                         onerror="this.onerror=null; this.src='../assets/images/placeholder.jpg';">
+                                </a>
+                            </td>
+                            <td>
+                                <div style="font-weight: 600; font-size: 0.95rem;">
+                                    <a href="property_form.php?id=<?php echo $p['id']; ?>" style="color: var(--color-black); text-decoration: none;">
+                                        <?php echo htmlspecialchars($p['title']); ?>
+                                    </a>
+                                </div>
+                                <small style="color: var(--color-gray-500); font-size: 0.8rem;">
+                                    📍 <?php echo htmlspecialchars($p['city'] . ', ' . $p['state']); ?>
+                                </small>
+                            </td>
+                            <td style="font-weight: 700; color: var(--color-gold);"><?php echo format_price($p['price']); ?></td>
+                            <td><span style="font-size: 0.85rem; background: var(--color-gray-100); padding: 0.2rem 0.5rem; border-radius: 4px;"><?php echo htmlspecialchars($p['property_type']); ?></span></td>
+                            <td><?php echo htmlspecialchars($p['category_name'] ?? '—'); ?></td>
+                            <td>
+                                <?php 
+                                $badgeBg = match($p['status']) {
+                                    'active' => '#27ae60',
+                                    'reserved' => '#f39c12',
+                                    'pending' => '#3498db',
+                                    'sold' => '#e74c3c',
+                                    default => '#95a5a6'
+                                };
+                                ?>
+                                <span style="display: inline-block; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; color: #fff; background: <?php echo $badgeBg; ?>; text-transform: uppercase;">
+                                    <?php echo $p['status']; ?>
+                                </span>
+                            </td>
+                            <td style="text-align: right;">
                                 <a href="property_form.php?id=<?php echo $p['id']; ?>" class="btn btn-dark btn-sm">Edit</a>
                                 <button class="btn btn-sm btn-delete" data-id="<?php echo $p['id']; ?>" style="background: #e74c3c; color: white; border: none; cursor: pointer;">Delete</button>
                             </td>

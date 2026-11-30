@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function () {
             <div class="property-card fade-up" id="prop-card-${prop.id}" data-id="${prop.id}" style="position: relative; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; transition: all 0.25s ease;">
                 <div class="property-card-image" style="position: relative; overflow: hidden; height: 220px;">
                     <a href="${siteUrl}/pages/property.php?slug=${safeSlug}">
-                        <img src="${siteUrl}/api/image.php?id=${prop.id}&size=large" alt="${safeTitle}" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
+                        <img src="${siteUrl}/api/image.php?id=${prop.id}&size=large" alt="${safeTitle}" loading="lazy" onerror="this.onerror=null; this.src='${siteUrl}/assets/images/placeholder.jpg';" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease;">
                     </a>
                     ${prop.featured ? '<span class="property-badge" style="position: absolute; top: 12px; left: 12px; background: var(--color-gold); color: #0D0D0D; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;">Featured</span>' : ''}
                     <span style="position: absolute; bottom: 12px; left: 12px; background: rgba(13,13,13,0.75); color: #fff; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px; backdrop-filter: blur(4px); text-transform: capitalize;">

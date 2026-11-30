@@ -20,6 +20,8 @@ Thumbs.db
 .DS_Store
 
 # Temporary uploads / cache
+assets/images/cache/*
+!assets/images/cache/.gitkeep
 assets/images/uploads/properties/*
 assets/images/uploads/avatars/*
 assets/images/uploads/blog/*

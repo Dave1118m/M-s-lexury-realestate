@@ -14,10 +14,14 @@ $agents = get_agents(12);
 
         <div class="agent-grid">
             <?php foreach ($agents as $agent): 
-                $avatar_url = !empty($agent['avatar']) ? (str_starts_with($agent['avatar'], 'http') ? $agent['avatar'] : SITE_URL . '/' . ltrim($agent['avatar'], '/')) : '../assets/images/placeholder.jpg';
+                $avatar_url = !empty($agent['avatar']) ? (str_starts_with($agent['avatar'], 'http') ? $agent['avatar'] : SITE_URL . '/' . ltrim($agent['avatar'], '/')) : SITE_URL . '/assets/images/placeholder.jpg';
             ?>
                 <div class="agent-card fade-up">
-                    <img src="<?php echo htmlspecialchars($avatar_url); ?>" alt="<?php echo htmlspecialchars($agent['name']); ?>" class="agent-avatar" style="object-fit: cover;">
+                    <img src="<?php echo htmlspecialchars($avatar_url); ?>" 
+                         alt="<?php echo htmlspecialchars($agent['name']); ?>" 
+                         class="agent-avatar" 
+                         style="object-fit: cover;"
+                         onerror="this.onerror=null; this.src='<?php echo SITE_URL; ?>/assets/images/placeholder.jpg';">
                     <h3><?php echo htmlspecialchars($agent['name']); ?></h3>
                     <p class="agent-title">Licensed Real Estate Agent</p>
                     <p class="agent-contact">📧 <?php echo htmlspecialchars($agent['email']); ?></p>
