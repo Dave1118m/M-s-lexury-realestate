@@ -1,4 +1,4 @@
-﻿# Hawassa Luxury Real Estate Portal
+# Hawassa Luxury Real Estate Portal
 
 This repository contains a complete PHP/MySQL real estate portal for premium listings, agent management, client messaging, and administrative controls.
 

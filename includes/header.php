@@ -193,7 +193,7 @@ if (isset($property) && is_array($property)) {
                 </span>
                 <?php if (is_logged_in()): ?>
                     <span class="user-greeting">Welcome, <?php echo htmlspecialchars($_SESSION['user_name'] ?? 'User', ENT_QUOTES, 'UTF-8'); ?> | <a href="<?php echo SITE_URL; ?>/pages/dashboard.php">Dashboard</a> | <a href="<?php echo SITE_URL; ?>/pages/logout.php">Logout</a></span>
-                <?php else: ?>
+                <?php elseif (empty($is_home) && (basename($_SERVER['PHP_SELF'] ?? '') !== 'index.php' || str_contains($_SERVER['PHP_SELF'] ?? '', '/pages/'))): ?>
                     <span><a href="<?php echo SITE_URL; ?>/pages/login.php">Sign In</a> | <a href="<?php echo SITE_URL; ?>/pages/register.php">Register</a></span>
                 <?php endif; ?>
             </div>
@@ -225,7 +225,6 @@ if (isset($property) && is_array($property)) {
                         <a href="<?php echo SITE_URL; ?>/pages/search.php">Properties ▾</a>
                         <ul class="dropdown-menu">
                             <li><a href="<?php echo SITE_URL; ?>/pages/search.php" style="font-weight: bold; color: var(--color-gold);">All Prime Locations</a></li>
-                            <li><hr style="border-color: var(--color-gray-200); margin: 0.5rem 0;"></li>
                             <?php foreach ($categories as $cat): 
                                 $cat_name = trim($cat['name']);
                                 if ($cat_name === '' || $cat_name === '.') continue;

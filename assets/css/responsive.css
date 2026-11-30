@@ -77,6 +77,7 @@
     .dropdown-menu {
         position: static;
         box-shadow: none;
+        border: none;
         opacity: 1;
         visibility: visible;
         transform: none;

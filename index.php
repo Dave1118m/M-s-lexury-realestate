@@ -2,6 +2,7 @@
 /**
  * Hawassa Luxury Real Estate - Home Page
  */
+$is_home = true;
 require_once 'includes/header.php';
 
 $featured_properties = get_properties(6, true);
@@ -147,9 +148,9 @@ $testimonials = get_testimonials();
                          class="agent-avatar"
                          onerror="this.onerror=null; this.src='assets/images/placeholder.jpg';">
                     <h3><?php echo $agent['name']; ?></h3>
-                    <p class="agent-title">Licensed Real Estate Agent</p>
-                    <p class="agent-contact"><?php echo $agent['phone']; ?></p>
-                    <a href="pages/agents.php?id=<?php echo $agent['id']; ?>" class="btn btn-outline" style="color: var(--color-gold); border-color: var(--color-gold); margin-top: 1rem;">View Profile</a>
+                    <p class="agent-title">Licensed Real Estate Specialist</p>
+                    <p class="agent-contact" style="color: var(--color-gold); font-size: 0.85rem; margin-top: 0.25rem;">Verified Luxury Broker</p>
+                    <a href="pages/agents.php" class="btn btn-outline" style="color: var(--color-gold); border-color: var(--color-gold); margin-top: 1rem;">View Profile</a>
                 </div>
             <?php endforeach; ?>
         </div>

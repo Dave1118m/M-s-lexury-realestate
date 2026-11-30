@@ -1,6 +1,6 @@
 <?php
 require_once '../includes/header.php';
-$agents = get_agents(12);
+$agents = get_agents(5);
 ?>
 
 <section style="padding: 4rem 0;">
